@@ -1,0 +1,15 @@
+---
+import Container from './Container.astro';
+import Nav from './Nav.astro';
+import { site } from '@/config/site';
+---
+
+<header class="py-6">
+  <Container class="flex items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2 font-mono text-lg font-semibold text-text no-underline" aria-label={`${site.name} home`}>
+      <span aria-hidden="true" class="text-accent">▍</span>
+      <span>aptiwise<span class="text-muted">type</span></span>
+    </a>
+    <Nav />
+  </Container>
+</header>

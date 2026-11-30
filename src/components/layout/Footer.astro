@@ -1,0 +1,17 @@
+---
+import Container from './Container.astro';
+import { footerNav, site } from '@/config/site';
+---
+
+<footer class="mt-24 border-t border-subtle py-10 text-sm text-muted">
+  <Container class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {new Date().getFullYear()} {site.fullName}. Free to use, no account needed.</p>
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {footerNav.map((link) => (
+          <li><a href={link.href} class="no-underline hover:text-text">{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </Container>
+</footer>

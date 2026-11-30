@@ -1,0 +1,23 @@
+---
+interface Props {
+  /** When set, renders a link that looks like a button. */
+  href?: string;
+  variant?: 'primary' | 'ghost';
+  type?: 'button' | 'submit';
+  class?: string;
+}
+
+const { href, variant = 'primary', type = 'button', class: className = '' } = Astro.props;
+const base = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium no-underline transition-colors';
+const variants = {
+  primary: 'bg-accent text-accent-ink hover:bg-accent/85',
+  ghost: 'text-muted hover:bg-surface hover:text-text',
+};
+const classes = [base, variants[variant], className];
+---
+
+{href ? (
+  <a href={href} class:list={classes}><slot /></a>
+) : (
+  <button type={type} class:list={classes}><slot /></button>
+)}
