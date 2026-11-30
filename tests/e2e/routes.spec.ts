@@ -11,6 +11,7 @@ const routes = [
   { path: '/privacy/', h1: 'Privacy Policy' },
   { path: '/terms/', h1: 'Terms of Use' },
   { path: '/lessons/', h1: 'Typing lessons' },
+  { path: '/progress/', h1: 'Your progress' },
   { path: '/lessons/home-keys-f-and-j/', h1: 'Find your home: F and J' },
 ];
 
@@ -76,4 +77,5 @@ test('robots.txt and sitemap are published', async ({ request }) => {
   expect(xml).toContain('<loc>https://academy.aptiwise.org/lessons/</loc>');
   expect(xml.match(/<loc>https:\/\/academy\.aptiwise\.org\/lessons\/[a-z0-9-]+\/<\/loc>/g)).toHaveLength(30);
   expect(xml).not.toContain('404');
+  expect(xml).not.toContain('/progress/');
 });

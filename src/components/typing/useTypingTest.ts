@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { generateWords, seededRandom, TypingSession, type InputAction } from '@/engine';
 import { englishWords } from '@/content/words/english';
 import type { LanguageId, TestDuration } from '@/config/site';
 import { useEngineSession } from './useEngineSession';
+import { getProgressStore } from '@/components/progress/useProgress';
+import { recordTestResult } from '@/progress';
 
 const wordLists: Record<LanguageId, readonly string[]> = { english: englishWords };
 const FIRST_BATCH = 80;
@@ -42,6 +44,15 @@ export function useTypingTest(initialDuration: TestDuration) {
   useEffect(() => {
     setSession(createSession(initialDuration, 'english', randomSeed()));
   }, [initialDuration]);
+
+  // Save each finished test exactly once.
+  const recordedFor = useRef<TypingSession | null>(null);
+  useEffect(() => {
+    const r = snapshot.result;
+    if (snapshot.status !== 'finished' || !r || recordedFor.current === session) return;
+    recordedFor.current = session;
+    getProgressStore().update((p) => recordTestResult(p, { duration: snapshot.durationMs / 1000, wpm: r.netWpm, accuracy: r.accuracy }, new Date()));
+  }, [snapshot, session]);
 
   const input = useCallback((action: InputAction) => session.input(action), [session]);
 

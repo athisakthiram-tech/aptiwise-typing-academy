@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import Dashboard from '@/components/progress/Dashboard';
+import { lessons } from '@/content/lessons';
+
+const items = lessons.map((l) => ({ id: l.id, slug: l.slug, title: l.title }));
+---
+
+<BaseLayout
+  title="Your progress"
+  description="Your typing lessons, personal bests and recent practice, saved in this browser."
+  noindex
+>
+  <Container size="narrow" class="pt-10 sm:pt-16">
+    <h1 class="text-xl text-text sm:text-2xl">Your progress</h1>
+    <div class="mt-10">
+      <Dashboard client:load lessons={items} />
+    </div>
+  </Container>
+</BaseLayout>

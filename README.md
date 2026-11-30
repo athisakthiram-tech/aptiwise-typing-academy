@@ -13,8 +13,8 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 | 0 | Audit and architecture | Done |
 | 1 | Foundation: setup, design system (minimalist dark theme), homepage, SEO pages | Done |
 | 2 | Typing engine: input, timer, net/raw WPM, accuracy, consistency, results | Done |
-| 3 | 30 lessons with exercises, assessments and finger guidance | **Done (this PR)** |
-| 4 | Progress dashboard (browser storage) | Planned |
+| 3 | 30 lessons with exercises, assessments and finger guidance | Done |
+| 4 | Saved progress (localStorage) and learner dashboard | **Done (this PR)** |
 | 5 | SEO expansion, accessibility, performance | Planned |
 | 6 | Cloudflare Pages deployment and domain | Planned (needs owner approval) |
 
@@ -123,14 +123,29 @@ and an assessment with measurable targets:
 
 Both targets are compared after rounding, exactly as shown on screen. Unit tests guarantee that **no lesson
 uses a key before it has been taught**, that every new key is practised, and that targets never jump backwards.
-Saving progress and unlocking lessons is Phase 4.
 
 To add or edit a lesson, change the data file and run `npm test`; the curriculum tests will flag mistakes.
+
+## Saved progress
+
+Progress is stored in the browser's `localStorage` under `aptiwise-type:progress` by a versioned,
+React-independent module in `src/progress/`:
+
+| File | Job |
+|---|---|
+| `schema.ts` | Types, `CURRENT_VERSION`, field-by-field validation (bad entries dropped, not the whole record) |
+| `migrate.ts` | Parses stored data: `empty`, `ok`, `migrated`, `corrupt` (backed up to `…:backup`, fresh start) or `future` (newer version: left untouched) |
+| `progress.ts` | Pure updates: lesson attempts, test results, personal bests, lesson states, dashboard summary |
+| `store.ts` | Saves on every change; never throws; in-memory fallback when storage is blocked or full; cross-tab sync |
+
+Only results are stored (no names, typed text or device details). A lesson is **completed** once its assessment
+is passed and stays completed. Bests only go up. **Reset progress** on `/progress/` deletes everything after a
+confirmation. To change the stored shape, add a migration step in `migrate.ts` and bump `CURRENT_VERSION`.
 
 ## Routes
 
 `/`, `/typing-test/`, `/typing-test/1-minute/`, `/typing-test/30-seconds/`, `/typing-practice/`,
-`/about/`, `/contact/`, `/privacy/`, `/terms/`, `/lessons/`, 30 lesson pages at `/lessons/{slug}/`, plus a `404` page.
+`/about/`, `/contact/`, `/privacy/`, `/terms/`, `/lessons/`, 30 lesson pages at `/lessons/{slug}/`, `/progress/` (noindex, not in the sitemap), plus a `404` page.
 `sitemap-index.xml` is generated at build time; `robots.txt` lives in `public/`.
 
 ## Deployment (Phase 6, not done yet)
