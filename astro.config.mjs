@@ -11,6 +11,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [react(), sitemap()],
+  // /progress/ is personal to each visitor, so it stays out of the sitemap (and is noindex).
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/progress/') })],
   vite: { plugins: [tailwindcss()] },
 });

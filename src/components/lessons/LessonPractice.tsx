@@ -3,6 +3,8 @@ import { assessResult, describeKey, TypingSession, type InputAction, type Master
 import { TypingSurface } from '@/components/typing/TypingSurface';
 import { useEngineSession } from '@/components/typing/useEngineSession';
 import { KeyboardGuide } from './KeyboardGuide';
+import { getProgressStore, useProgress } from '@/components/progress/useProgress';
+import { recordLessonAttempt, type AttemptOutcome } from '@/progress';
 
 /** Safety cap for an untimed lesson step; only matters if someone walks away. */
 const STEP_LIMIT_MS = 10 * 60_000;
@@ -14,6 +16,7 @@ interface Step {
 }
 
 interface Props {
+  lessonId: number;
   exercises: { title: string; text: string }[];
   assessment: { text: string } & MasteryCriteria;
   next?: { href: string; title: string };
@@ -26,7 +29,7 @@ const newSession = (text: string) => new TypingSession({ words: text.split(' '),
  * Every step is a fixed-text TypingSession from the shared engine; the
  * session finishes by itself when the last character is typed.
  */
-export default function LessonPractice({ exercises, assessment, next }: Props) {
+export default function LessonPractice({ lessonId, exercises, assessment, next }: Props) {
   const steps: Step[] = useMemo(
     () => [
       ...exercises.map((e) => ({ kind: 'exercise' as const, title: e.title, text: e.text })),
@@ -51,6 +54,25 @@ export default function LessonPractice({ exercises, assessment, next }: Props) {
   const input = useCallback((a: InputAction) => session.input(a), [session]);
   const finished = snapshot.status === 'finished' && snapshot.result;
   const assessmentResult = finished && step.kind === 'assessment' ? assessResult(snapshot.result!, assessment) : null;
+
+  // Save each finished assessment exactly once (re-renders must not count twice).
+  const recordedFor = useRef<TypingSession | null>(null);
+  const [outcome, setOutcome] = useState<AttemptOutcome | null>(null);
+  useEffect(() => {
+    if (!assessmentResult || recordedFor.current === session) return;
+    recordedFor.current = session;
+    const store = getProgressStore();
+    let result: AttemptOutcome | null = null;
+    store.update((p) => {
+      result = recordLessonAttempt(p, { lessonId, wpm: snapshot.result!.netWpm, accuracy: snapshot.result!.accuracy, passed: assessmentResult.passed }, new Date());
+      return result.progress;
+    });
+    setOutcome(result);
+  }, [assessmentResult, session, lessonId, snapshot.result]);
+  useEffect(() => setOutcome(null), [session]);
+
+  const saved = useProgress();
+  const best = saved?.progress.lessons[String(lessonId)];
 
   // Keyboard-first: after a step ends, Enter triggers the main action.
   useEffect(() => {
@@ -124,6 +146,12 @@ export default function LessonPractice({ exercises, assessment, next }: Props) {
                   ))}
                 </p>
               )}
+              {outcome && (outcome.newBestWpm || outcome.newBestAccuracy) && (
+                <p className="mt-3 text-[13px] text-text" data-testid="new-best">
+                  New personal best{outcome.newBestWpm && outcome.newBestAccuracy ? 's' : ''} for this lesson:{' '}
+                  {[outcome.newBestWpm && 'speed', outcome.newBestAccuracy && 'accuracy'].filter(Boolean).join(' and ')}.
+                </p>
+              )}
               {!assessmentResult.passed && (
                 <p className="mt-3 text-[13px] text-sub-text">
                   {!assessmentResult.accuracyOk
@@ -163,6 +191,14 @@ export default function LessonPractice({ exercises, assessment, next }: Props) {
             )}
           </div>
         </div>
+      )}
+      {best && (
+        <p className="mt-10 font-mono text-[12px] text-sub-text" data-testid="lesson-best">
+          your best: <span className="text-text">{Math.round(best.bestWpm)} wpm</span> ·{' '}
+          <span className="text-text">{Math.round(best.bestAccuracy)}%</span> ·{' '}
+          {best.completed ? <span className="text-correct">completed</span> : 'not passed yet'} ·{' '}
+          {best.attempts} {best.attempts === 1 ? 'attempt' : 'attempts'}
+        </p>
       )}
     </section>
   );

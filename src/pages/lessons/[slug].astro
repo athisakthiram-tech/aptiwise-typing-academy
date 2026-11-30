@@ -50,6 +50,7 @@ const { minAccuracy, minWpm } = lesson.assessment;
     <div class="mt-12">
       <LessonPractice
         client:load
+        lessonId={lesson.id}
         exercises={lesson.exercises}
         assessment={lesson.assessment}
         next={next ? { href: `/lessons/${next.slug}/`, title: next.title } : undefined}
