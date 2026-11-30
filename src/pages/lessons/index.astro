@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import { formatKeys, lessons, levelNames, levels } from '@/content/lessons';
+---
+
+<BaseLayout
+  title="Touch Typing Lessons – Free 30-Lesson Course"
+  description="Learn touch typing in 30 free lessons: home row, every letter, capitals, numbers and symbols, then sentences and paragraphs. No sign-up."
+>
+  <Container size="narrow" class="pt-10 sm:pt-16">
+    <h1 class="text-xl text-text sm:text-2xl">Typing lessons</h1>
+    <p class="mt-3 text-[15px] leading-7 text-sub-text">
+      Thirty short lessons, one step at a time. Each lesson explains a few keys, shows which finger presses them,
+      gives you guided exercises and ends with an assessment. Start at lesson 1, even if you can already type a
+      little: the home row is the foundation for everything else.
+    </p>
+
+    {levels.map((level) => (
+      <section class="mt-14" aria-labelledby={`level-${level}`}>
+        <h2 id={`level-${level}`} class="text-[13px] font-normal lowercase text-sub-text">{levelNames[level]}</h2>
+        <ol class="mt-3" data-testid={`lessons-${level}`}>
+          {lessons.filter((l) => l.level === level).map((l) => (
+            <li>
+              <a href={`/lessons/${l.slug}/`} class="group -mx-2 flex items-baseline gap-4 rounded px-2 py-2.5 no-underline transition-colors hover:bg-surface">
+                <span class="w-6 shrink-0 font-mono text-[13px] text-sub">{String(l.id).padStart(2, '0')}</span>
+                <span class="flex-1 text-[15px] text-text">{l.title}</span>
+                <span class="hidden font-mono text-[12px] text-sub-text sm:inline">{l.newKeys.length ? formatKeys(l.newKeys) : 'review'}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <article class="prose-quiet mt-16">
+      <h2>How lessons work</h2>
+      <p>
+        Each lesson has two or three guided exercises and one assessment. You pass the assessment by reaching its
+        accuracy target and, from lesson 6 onwards, a gentle speed target. Accuracy targets rise from 90% for
+        beginners to 95% in the advanced lessons. You can retry as often as you like.
+      </p>
+      <p>
+        On a computer, a small keyboard under the text highlights the next key and names the finger to use. If you
+        just want to measure your speed, take the <a href="/typing-test/">typing test</a>.
+      </p>
+    </article>
+  </Container>
+</BaseLayout>

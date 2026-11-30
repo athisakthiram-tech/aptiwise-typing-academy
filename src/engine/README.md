@@ -9,7 +9,9 @@ Pure TypeScript. No React, no DOM, no timers of its own. UI code imports from `@
 | `metrics.ts` | Pure metric functions (below) |
 | `keymap.ts` | Browser events → engine actions; blocks repeats, shortcuts, paste, drop, autocorrect |
 | `word-generator.ts` | Random words from a list with an injected `random()`; no repeats within 10 words |
-| `typing-session.ts` | `TypingSession` state machine: `idle → running → finished` |
+| `typing-session.ts` | `TypingSession` state machine: `idle → running → finished`; records mistakes per expected character |
+| `fingers.ts` | US QWERTY finger map: character → key, finger and which Shift to hold |
+| `assessment.ts` | Lesson pass/fail against `MasteryCriteria` (rounded, as displayed) and the most-missed keys |
 
 ## Metric definitions
 

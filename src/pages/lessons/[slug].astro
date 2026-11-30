@@ -1,0 +1,69 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import LessonPractice from '@/components/lessons/LessonPractice';
+import { formatKeys, lessons, levelNames, neighbours, type Lesson } from '@/content/lessons';
+
+export function getStaticPaths() {
+  return lessons.map((lesson) => ({ params: { slug: lesson.slug }, props: { lesson } }));
+}
+
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+const { prev, next } = neighbours(lesson);
+const { minAccuracy, minWpm } = lesson.assessment;
+---
+
+<BaseLayout
+  title={`Lesson ${lesson.id}: ${lesson.title} – Touch Typing`}
+  description={`Free touch typing lesson ${lesson.id} of 30. ${lesson.objective}`}
+>
+  <Container class="pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-[12px] text-sub-text">
+      <a href="/lessons/" class="no-underline hover:text-text">lessons</a>
+      <span aria-hidden="true"> / </span>
+      <span>{levelNames[lesson.level].toLowerCase()}</span>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">lesson {lesson.id} of {lessons.length}</span>
+    </nav>
+
+    <h1 class="mt-4 text-xl text-text sm:text-2xl">{lesson.title}</h1>
+    <p class="mt-2 max-w-[62ch] text-[15px] text-text/90">{lesson.objective}</p>
+
+    <div class="mt-6 grid gap-x-12 gap-y-6 text-[15px] leading-7 text-sub-text md:grid-cols-[1fr_16rem]">
+      <div class="max-w-[62ch] space-y-3">
+        {lesson.explanation.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="space-y-3 text-[14px]">
+        {lesson.newKeys.length > 0 && (
+          <p>
+            <span class="text-[12px]">new keys</span><br />
+            <span class="font-mono text-lg text-text" data-testid="new-keys">{formatKeys(lesson.newKeys)}</span>
+          </p>
+        )}
+        <ul class="space-y-1.5">
+          {lesson.fingerTips.map((tip) => <li>{tip}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <LessonPractice
+        client:load
+        exercises={lesson.exercises}
+        assessment={lesson.assessment}
+        next={next ? { href: `/lessons/${next.slug}/`, title: next.title } : undefined}
+      />
+    </div>
+
+    <p class="mt-10 text-[13px] text-sub-text" data-testid="pass-criteria">
+      To pass: {minAccuracy}% accuracy{minWpm > 0 ? ` and ${minWpm} words per minute` : ', no speed target'}.
+      Fixed mistakes still count, so steady and careful beats fast.
+    </p>
+
+    <nav aria-label="Lesson navigation" class="-mx-1.5 mt-16 flex justify-between gap-4 text-[13px]">
+      {prev ? <a href={`/lessons/${prev.slug}/`} class="text-control no-underline">← {prev.id}. {prev.title}</a> : <span />}
+      {next ? <a href={`/lessons/${next.slug}/`} class="text-control text-right no-underline">{next.id}. {next.title} →</a> : <a href="/lessons/" class="text-control no-underline">all lessons →</a>}
+    </nav>
+  </Container>
+</BaseLayout>

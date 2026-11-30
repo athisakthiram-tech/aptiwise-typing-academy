@@ -39,6 +39,7 @@ export class TypingSession {
   private correctKeystrokes = 0;
   /** keystrokes[i] = character keystrokes typed during second i of active time. */
   private keystrokesPerSecond: number[] = [];
+  private missedChars: Record<string, number> = {};
   private result: TestResult | null = null;
   private lastShownSecond = -1;
   private listeners = new Set<Listener>();
@@ -110,7 +111,9 @@ export class TypingSession {
     const second = Math.floor(this.timer.elapsed() / 1000);
     this.keystrokesPerSecond[second] = (this.keystrokesPerSecond[second] ?? 0) + 1;
     this.totalKeystrokes++;
-    if (char === this.target[this.typed.length]) this.correctKeystrokes++;
+    const expected = this.target[this.typed.length] as string;
+    if (char === expected) this.correctKeystrokes++;
+    else this.missedChars[expected] = (this.missedChars[expected] ?? 0) + 1;
     this.typed += char;
 
     if (this.moreWords) {
@@ -144,6 +147,7 @@ export class TypingSession {
       incorrectKeystrokes: this.totalKeystrokes - this.correctKeystrokes,
       elapsedMs,
       wpmPerSecond: perSecond,
+      missedChars: { ...this.missedChars },
     };
     this.emit();
   }

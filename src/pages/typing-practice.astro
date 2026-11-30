@@ -3,10 +3,9 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
 
 const levels = [
-  { name: 'Foundation', text: 'Meet the keyboard, sit well and learn the home row: A S D F and J K L ;.' },
-  { name: 'Beginner', text: 'Add the top and bottom rows, then the whole alphabet, common words and short sentences.' },
-  { name: 'Intermediate', text: 'Capital letters with Shift, punctuation, the number row and full paragraphs.' },
-  { name: 'Advanced', text: 'Rhythm, weak keys, long passages and timed practice for steady speed.' },
+  { name: 'Beginner (lessons 1–10)', text: 'Find the home row by touch: A S D F and J K L ;, then reach up to the top-row letters.' },
+  { name: 'Intermediate (lessons 11–20)', text: 'Finish the alphabet, then add capital letters with Shift and everyday punctuation.' },
+  { name: 'Advanced (lessons 21–30)', text: 'Numbers, symbols, common-word speed, sentences, paragraphs and a final assessment.' },
 ];
 ---
 
@@ -20,8 +19,9 @@ const levels = [
       The AptiWise academy is a step-by-step touch-typing course. Each lesson explains a few keys, shows which
       finger presses them, guides you through practice and checks your accuracy before you move on.
     </p>
-    <p class="mt-4 text-[13px] text-sub-text">
-      Lessons are being written now. Until they open, the <a href="/typing-test/" class="text-text underline decoration-sub">typing test</a> is a good way to practise.
+    <p class="mt-4 text-[13px]">
+      <a href="/lessons/home-keys-f-and-j/" class="text-text no-underline hover:underline">Start with lesson 1: Find your home →</a>
+      <span class="text-sub-text"> or see <a href="/lessons/" class="text-text underline decoration-sub">all 30 lessons</a></span>
     </p>
 
     <h2 class="mt-14 text-base text-text">How the course is organised</h2>

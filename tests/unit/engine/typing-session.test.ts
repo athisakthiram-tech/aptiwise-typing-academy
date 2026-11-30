@@ -298,3 +298,17 @@ describe('TypingSession: snapshots', () => {
     expect(session.getSnapshot()).not.toBe(a);
   });
 });
+
+describe('TypingSession: mistakes per key', () => {
+  it('counts each wrong keystroke against the character that was expected', () => {
+    const { session, type, advance } = makeSession('feel free', 15_000);
+    type('fx'); // expected e, typed x
+    session.input({ type: 'backspace' });
+    type('ez'); // expected e, typed z
+    session.input({ type: 'backspace' });
+    type('el ');
+    advance(15_000);
+    session.tick();
+    expect(session.getSnapshot().result!.missedChars).toEqual({ e: 2 });
+  });
+});

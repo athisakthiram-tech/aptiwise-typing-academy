@@ -34,6 +34,8 @@ export interface TestResult {
   elapsedMs: number;
   /** Raw WPM for each full second, used for consistency (and charts later). */
   wpmPerSecond: number[];
+  /** Mistakes per expected character, e.g. { e: 3 } = three wrong keys where "e" was expected. */
+  missedChars: Record<string, number>;
 }
 
 /** Immutable picture of a session for the UI to render. */
