@@ -15,7 +15,7 @@ export type NavLink = { label: string; href: string };
 
 export const mainNav: NavLink[] = [
   { label: 'Test', href: '/typing-test/' },
-  { label: 'Academy', href: '/typing-practice/' },
+  { label: 'Academy', href: '/lessons/' },
   { label: 'About', href: '/about/' },
 ];
 

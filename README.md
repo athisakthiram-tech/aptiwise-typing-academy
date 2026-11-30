@@ -12,8 +12,8 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 |---|---|---|
 | 0 | Audit and architecture | Done |
 | 1 | Foundation: setup, design system (minimalist dark theme), homepage, SEO pages | Done |
-| 2 | Typing engine: input, timer, net/raw WPM, accuracy, consistency, results | **Done (this PR)** |
-| 3 | 30 lessons | Planned |
+| 2 | Typing engine: input, timer, net/raw WPM, accuracy, consistency, results | Done |
+| 3 | 30 lessons with exercises, assessments and finger guidance | **Done (this PR)** |
 | 4 | Progress dashboard (browser storage) | Planned |
 | 5 | SEO expansion, accessibility, performance | Planned |
 | 6 | Cloudflare Pages deployment and domain | Planned (needs owner approval) |
@@ -83,9 +83,14 @@ src/
     typing/TypingTest.tsx        typing test UI (input, settings, restart)
     typing/WordsView.tsx         character highlighting, cursor, line scrolling
     typing/ResultsView.tsx       results screen
-    typing/useTypingTest.ts      React glue: session, ticks, tab visibility
+    typing/TypingSurface.tsx     shared typing area (hidden input, highlighting, focus) for test and lessons
+    typing/useEngineSession.ts   React glue: session snapshot, ticks, tab visibility
+    typing/useTypingTest.ts      timed test settings and restart
+    lessons/LessonPractice.tsx   exercises → assessment flow, pass/fail feedback
+    lessons/KeyboardGuide.tsx    keyboard that highlights the next key and names the finger
   engine/                typing engine: pure TypeScript, no UI (see src/engine/README.md)
   content/words/         word lists (content only, no logic)
+  content/lessons/       the 30 lessons as typed data (beginner.ts, intermediate.ts, advanced.ts)
   pages/                 one file per route
 tests/
   unit/                  Vitest
@@ -104,10 +109,28 @@ Full definitions and edge cases are in [`src/engine/README.md`](src/engine/READM
 - **Accuracy** = correct keystrokes ÷ all keystrokes × 100 (fixed mistakes still count)
 - **Consistency** = 100 × (1 − standard deviation ÷ mean) of per-second raw WPM
 
+## Lessons
+
+30 lessons in three levels (beginner 1–10, intermediate 11–20, advanced 21–30), stored as typed data in
+`src/content/lessons/`. Each lesson has an objective, explanation, new keys, finger tips, 1–3 guided exercises
+and an assessment with measurable targets:
+
+| Level | Accuracy target | Speed target |
+|---|---|---|
+| Beginner | 90% | none for lessons 1–5, then 8–12 wpm |
+| Intermediate | 93% | 12–18 wpm |
+| Advanced | 95% | 15–25 wpm |
+
+Both targets are compared after rounding, exactly as shown on screen. Unit tests guarantee that **no lesson
+uses a key before it has been taught**, that every new key is practised, and that targets never jump backwards.
+Saving progress and unlocking lessons is Phase 4.
+
+To add or edit a lesson, change the data file and run `npm test`; the curriculum tests will flag mistakes.
+
 ## Routes
 
 `/`, `/typing-test/`, `/typing-test/1-minute/`, `/typing-test/30-seconds/`, `/typing-practice/`,
-`/about/`, `/contact/`, `/privacy/`, `/terms/`, plus a `404` page.
+`/about/`, `/contact/`, `/privacy/`, `/terms/`, `/lessons/`, 30 lesson pages at `/lessons/{slug}/`, plus a `404` page.
 `sitemap-index.xml` is generated at build time; `robots.txt` lives in `public/`.
 
 ## Deployment (Phase 6, not done yet)
