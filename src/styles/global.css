@@ -72,9 +72,40 @@
   .prose-quiet strong { @apply font-medium text-text; }
 }
 
-/* Thin typing cursor. Blinks slowly; stays solid for people who prefer less motion. */
+/* ── Typing area ───────────────────────────────────────────── */
+
+/* Three visible lines; the inner block slides up one line at a time. */
+.words { height: 4.8em; line-height: 1.6; overflow: hidden; color: var(--color-sub); transition: opacity 150ms var(--ease-quiet); }
+.words:not([data-focused]) { opacity: 0.35; }
+.words-inner { transition: transform 120ms var(--ease-quiet); }
+.word { white-space: nowrap; }
+
+.ch { position: relative; transition: color 80ms linear; }
+.ch-correct { color: var(--color-correct); }
+/* Mistakes: colour AND an underline, so correctness isn't shown by colour alone. */
+.ch-incorrect { color: var(--color-error); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* Thin cursor in front of the current character. */
+.ch[data-current]::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0.22em;
+  height: 1.15em;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+/* Static cursor for the Phase 1 style placeholder. */
 .caret { @apply inline-block h-[1.15em] w-[2px] translate-y-[0.18em] rounded-full bg-accent align-baseline; }
+
+/* Blink only while waiting to start; solid while typing. Off for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
+  .words[data-state='idle'] .ch[data-current]::before,
   .caret { animation: caret-blink 1.1s steps(1) infinite; }
   @keyframes caret-blink { 50% { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .words, .words-inner, .ch { transition: none; }
 }

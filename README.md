@@ -11,8 +11,8 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Audit and architecture | Done |
-| 1 | Foundation: setup, design system (minimalist dark theme), homepage, SEO pages | **Done (this PR)** |
-| 2 | Typing engine: input, timer, WPM, accuracy, virtual keyboard | Next |
+| 1 | Foundation: setup, design system (minimalist dark theme), homepage, SEO pages | Done |
+| 2 | Typing engine: input, timer, net/raw WPM, accuracy, consistency, results | **Done (this PR)** |
 | 3 | 30 lessons | Planned |
 | 4 | Progress dashboard (browser storage) | Planned |
 | 5 | SEO expansion, accessibility, performance | Planned |
@@ -63,8 +63,8 @@ All colours are CSS variables in `src/styles/global.css`:
 | `sub` | `#777b80` | untyped words and other **large** secondary text (4.09:1, large-text only) |
 | `sub-text` | `#808489` | **small** secondary text: nav, hints, footer (4.63:1, WCAG AA) |
 | `accent` | `#e2b714` | used sparingly: selected option, timer, cursor |
-| `correct` | `#77b88a` | correctly typed characters (Phase 2) |
-| `error` | `#ca6b6b` | mistakes (Phase 2) |
+| `correct` | `#77b88a` | correctly typed characters |
+| `error` | `#ca6b6b` | mistakes (also underlined, so not colour-only) |
 
 Fonts are self-hosted: JetBrains Mono for typing, Inter for the interface. Two weights only (400, 500).
 Motion is limited to colour fades and the cursor blink, and respects `prefers-reduced-motion`.
@@ -80,18 +80,29 @@ src/
     seo/Seo.astro        title, description, canonical, Open Graph
     layout/              Header, Nav, Footer, Container
     ui/Button.astro
-    typing/TypingTestShell.tsx   typing test UI (placeholder until Phase 2)
-  engine/                typing engine: pure TypeScript, no UI (Phase 2)
+    typing/TypingTest.tsx        typing test UI (input, settings, restart)
+    typing/WordsView.tsx         character highlighting, cursor, line scrolling
+    typing/ResultsView.tsx       results screen
+    typing/useTypingTest.ts      React glue: session, ticks, tab visibility
+  engine/                typing engine: pure TypeScript, no UI (see src/engine/README.md)
   content/words/         word lists (content only, no logic)
-  lib/words.ts           seeded word picker
   pages/                 one file per route
 tests/
   unit/                  Vitest
   e2e/                   Playwright
 ```
 
-Rule of thumb: **logic in `engine/` and `lib/`, content in `content/`, display in `components/`.**
+Rule of thumb: **logic in `engine/`, content in `content/`, display in `components/`.**
 The engine never imports UI code, so it can be tested on its own.
+
+## How results are calculated
+
+Full definitions and edge cases are in [`src/engine/README.md`](src/engine/README.md).
+
+- **Net WPM** = correct characters ÷ 5 ÷ minutes
+- **Raw WPM** = all character keystrokes ÷ 5 ÷ minutes
+- **Accuracy** = correct keystrokes ÷ all keystrokes × 100 (fixed mistakes still count)
+- **Consistency** = 100 × (1 − standard deviation ÷ mean) of per-second raw WPM
 
 ## Routes
 

@@ -1,6 +1,6 @@
 ---
 import Container from '@/components/layout/Container.astro';
-import TypingTestShell from './TypingTestShell';
+import TypingTest from './TypingTest';
 import type { TestDuration } from '@/config/site';
 
 interface Props {
@@ -14,7 +14,7 @@ const { heading, duration } = Astro.props;
 <Container class="pt-10 sm:pt-16">
   <h1 class="text-[13px] font-normal text-sub-text">{heading}</h1>
   <div class="mt-6">
-    <TypingTestShell client:load defaultDuration={duration} />
+    <TypingTest client:load defaultDuration={duration} />
   </div>
   <p class="mt-12 text-center text-[13px] text-sub-text">
     New to touch typing? <a href="/typing-practice/" class="text-text no-underline hover:underline">Learn in the academy →</a>
