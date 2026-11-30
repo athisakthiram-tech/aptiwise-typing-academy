@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import { site } from '@/config/site';
+---
+
+<BaseLayout title="Contact" description="Report a problem or suggest an improvement for AptiWise Typing Academy.">
+  <Container size="narrow" class="pt-10 sm:pt-16">
+    <h1 class="text-xl text-text sm:text-2xl">Contact</h1>
+    <article class="prose-quiet mt-6">
+      <p>
+        Found a bug, a typo in a lesson, or have an idea for a feature? Open an issue on the project's public
+        GitHub page and we'll take a look.
+      </p>
+      <p><a href={`${site.repoUrl}/issues`} rel="noopener">Open an issue on GitHub</a></p>
+      <p>Please don't include personal information such as passwords or phone numbers in an issue; issues are public.</p>
+    </article>
+  </Container>
+</BaseLayout>

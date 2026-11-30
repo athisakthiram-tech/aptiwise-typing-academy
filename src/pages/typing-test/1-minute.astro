@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import TestSection from '@/components/typing/TestSection.astro';
+---
+
+<BaseLayout
+  title="1 Minute Typing Test – Check Your WPM"
+  description="Take a free 1 minute typing test. Type common English words for 60 seconds and see your words per minute and accuracy."
+>
+  <TestSection heading="1 minute typing test" duration={60} />
+
+  <Container class="mt-40">
+    <article class="prose-quiet">
+      <h2>Why one minute?</h2>
+      <p>
+        A one-minute test is long enough to smooth out a single slip but short enough to stay fully focused. That
+        balance is why it is the most widely used length for checking typing speed, and why many people quote
+        their one-minute WPM as "their" speed.
+      </p>
+      <h2>How your speed is counted</h2>
+      <p>
+        Words per minute uses a standard word of five characters, including spaces. Typing 250 correct
+        characters in one minute is therefore 50 WPM. Accuracy is the share of your keystrokes that were correct;
+        a mistake you fix with Backspace still counts as a mistake you made.
+      </p>
+      <h2>Getting ready</h2>
+      <ol>
+        <li>Rest your left fingers on <strong>A S D F</strong> and your right fingers on <strong>J K L ;</strong>.</li>
+        <li>Keep your eyes on the screen, not the keys.</li>
+        <li>Type at a pace you can keep for the whole minute.</li>
+      </ol>
+      <p>Want a quicker check? Try the <a href="/typing-test/30-seconds/">30 second test</a>, or see <a href="/typing-test/">all test lengths</a>.</p>
+    </article>
+  </Container>
+</BaseLayout>

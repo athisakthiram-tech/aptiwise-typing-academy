@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import TestSection from '@/components/typing/TestSection.astro';
+---
+
+<BaseLayout
+  title="30 Second Typing Test – Quick WPM Check"
+  description="A free 30 second typing test for a quick check of your typing speed and accuracy. No sign-up, works in your browser."
+>
+  <TestSection heading="30 second typing test" duration={30} />
+
+  <Container class="mt-40">
+    <article class="prose-quiet">
+      <h2>When to use a 30 second test</h2>
+      <p>
+        Short tests are good for warming up before practice, or for checking your speed several times in a
+        row without getting tired. Because they are short, your result usually comes out a little higher than in a
+        one-minute test: there is less time for your pace to drop.
+      </p>
+      <h2>Making short tests useful</h2>
+      <ul>
+        <li>Run three tests and compare them; the middle result is a fair picture of your speed.</li>
+        <li>Watch your accuracy. A fast result with many errors is a sign to slow down.</li>
+        <li>Use the <a href="/typing-test/1-minute/">1 minute test</a> when you want a number to track over time.</li>
+      </ul>
+    </article>
+  </Container>
+</BaseLayout>

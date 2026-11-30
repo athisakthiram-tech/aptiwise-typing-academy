@@ -1,0 +1,17 @@
+---
+import Container from './Container.astro';
+import { footerNav, site } from '@/config/site';
+---
+
+<footer class="mt-32 pb-10 text-[12px] text-sub-text">
+  <Container class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {new Date().getFullYear()} {site.name}</p>
+    <nav aria-label="Footer">
+      <ul class="-mx-1.5 flex flex-wrap gap-x-2">
+        {footerNav.map((link) => (
+          <li><a href={link.href} class="text-control no-underline lowercase">{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </Container>
+</footer>

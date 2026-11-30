@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import TestSection from '@/components/typing/TestSection.astro';
+---
+
+<BaseLayout
+  title="Typing Test – 15, 30, 60 and 120 Second Tests"
+  description="Free online typing test. Choose 15 seconds, 30 seconds, 1 minute or 2 minutes and measure your words per minute and accuracy."
+>
+  <TestSection heading="Typing test" duration={60} />
+
+  <Container class="mt-40">
+    <article class="prose-quiet">
+      <h2>Which test length should I choose?</h2>
+      <ul>
+        <li><strong>15 seconds:</strong> a quick warm-up. Results jump around because one mistake has a big effect.</li>
+        <li><strong>30 seconds:</strong> a fast check of your current speed. See the <a href="/typing-test/30-seconds/">30 second typing test</a>.</li>
+        <li><strong>60 seconds:</strong> the most common length, and the one most people mean by "typing speed". Try the <a href="/typing-test/1-minute/">1 minute typing test</a>.</li>
+        <li><strong>120 seconds:</strong> closer to real work, where staying steady matters more than a fast start.</li>
+      </ul>
+      <h2>What is a good typing speed?</h2>
+      <p>
+        Speed is measured in words per minute (WPM), where one "word" is counted as five characters including spaces.
+        Many people who type without training land somewhere around 30 to 45 WPM. With regular touch-typing
+        practice, 60 WPM and above is a realistic goal. Accuracy matters as much as speed, so aim to keep it high
+        while you get faster.
+      </p>
+      <h2>Tips for an accurate result</h2>
+      <ul>
+        <li>Sit comfortably with your wrists relaxed and your fingers resting on the home row.</li>
+        <li>Take a few tests and look at your typical result rather than your single best one.</li>
+        <li>If your accuracy drops, slow down; speed comes back once your fingers know the way.</li>
+      </ul>
+    </article>
+  </Container>
+</BaseLayout>

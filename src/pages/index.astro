@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import TestSection from '@/components/typing/TestSection.astro';
+---
+
+<BaseLayout
+  title="Free Typing Speed Test & Touch Typing Practice"
+  description="Test your typing speed in 15, 30, 60 or 120 seconds and learn touch typing step by step. Free, no sign-up, works in your browser."
+>
+  <TestSection heading="Test your typing speed" duration={30} />
+
+  <Container class="mt-40">
+    <article class="prose-quiet">
+      <h2>About this typing test</h2>
+      <p>
+        Choose a length, type the words on screen and see your speed in words per minute, your accuracy and how
+        consistent your pace was. It runs in your browser: no account, no download, and nothing you type is sent
+        anywhere.
+      </p>
+
+      <h2>How speed is measured</h2>
+      <p>
+        One "word" is five characters, including spaces, so 250 correct characters in a minute is 50 WPM.
+        Accuracy is the share of keystrokes that were correct; a mistake you fix with Backspace still counts.
+        Consistency shows how even your pace was from second to second.
+      </p>
+
+      <h2>Speed comes from accuracy</h2>
+      <p>
+        Each mistake costs more than one keystroke: you notice it, delete it and type it again. Keep your fingers
+        on the home row (<strong>a s d f</strong> and <strong>j k l ;</strong>), look at the screen rather than the
+        keys, and slow down whenever accuracy drops. Short daily practice builds speed faster than occasional long
+        sessions.
+      </p>
+
+      <h2>Popular tests</h2>
+      <p>
+        <a href="/typing-test/30-seconds/">30 second test</a> for a quick check,
+        the <a href="/typing-test/1-minute/">1 minute test</a> for the standard measure, or
+        <a href="/typing-test/">all test lengths</a>. To learn proper finger placement, start with
+        <a href="/typing-practice/">typing practice</a>.
+      </p>
+    </article>
+  </Container>
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+
+const levels = [
+  { name: 'Foundation', text: 'Meet the keyboard, sit well and learn the home row: A S D F and J K L ;.' },
+  { name: 'Beginner', text: 'Add the top and bottom rows, then the whole alphabet, common words and short sentences.' },
+  { name: 'Intermediate', text: 'Capital letters with Shift, punctuation, the number row and full paragraphs.' },
+  { name: 'Advanced', text: 'Rhythm, weak keys, long passages and timed practice for steady speed.' },
+];
+---
+
+<BaseLayout
+  title="Typing Practice & Touch Typing Lessons"
+  description="Learn touch typing step by step, from the home row to full paragraphs. Free typing practice for beginners and improvers."
+>
+  <Container size="narrow" class="pt-10 sm:pt-16">
+    <h1 class="text-xl text-text sm:text-2xl">Typing practice</h1>
+    <p class="mt-3 text-[15px] leading-7 text-sub-text">
+      The AptiWise academy is a step-by-step touch-typing course. Each lesson explains a few keys, shows which
+      finger presses them, guides you through practice and checks your accuracy before you move on.
+    </p>
+    <p class="mt-4 text-[13px] text-sub-text">
+      Lessons are being written now. Until they open, the <a href="/typing-test/" class="text-text underline decoration-sub">typing test</a> is a good way to practise.
+    </p>
+
+    <h2 class="mt-14 text-base text-text">How the course is organised</h2>
+    <ol class="mt-5 space-y-6">
+      {levels.map((level, i) => (
+        <li class="flex gap-4">
+          <span class="font-mono text-[13px] leading-6 text-sub">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3 class="text-[15px] text-text">{level.name}</h3>
+            <p class="mt-0.5 text-[15px] text-sub-text">{level.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <article class="prose-quiet mt-14">
+      <h2>Where should my fingers go?</h2>
+      <p>
+        Rest your left fingers on <strong>A, S, D and F</strong> and your right fingers on <strong>J, K, L and ;</strong>.
+        Most keyboards have small bumps on F and J so you can find them without looking. Both thumbs rest on the
+        space bar. Every other key is reached from this position and your fingers return to it afterwards.
+      </p>
+      <h2>How long does it take to learn?</h2>
+      <p>
+        It varies from person to person. Most learners can place their fingers correctly after a few short
+        sessions; building real speed takes regular practice over several weeks. Short daily sessions work better
+        than occasional long ones.
+      </p>
+    </article>
+
+    <p class="mt-10 text-[13px]"><a href="/typing-test/" class="text-text no-underline hover:underline">Take a typing test →</a></p>
+  </Container>
+</BaseLayout>

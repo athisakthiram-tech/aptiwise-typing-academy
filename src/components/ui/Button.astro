@@ -1,0 +1,25 @@
+---
+/**
+ * Text-first action. Most actions on this site are quiet text links;
+ * `solid` is reserved for the rare primary call to action.
+ */
+interface Props {
+  href?: string;
+  variant?: 'text' | 'solid';
+  type?: 'button' | 'submit';
+  class?: string;
+}
+
+const { href, variant = 'text', type = 'button', class: className = '' } = Astro.props;
+const variants = {
+  text: 'text-control no-underline',
+  solid: 'inline-flex min-h-10 items-center rounded-md bg-surface px-4 text-sm text-text no-underline transition-colors duration-150 hover:bg-[#2c2f33]',
+};
+const classes = [variants[variant], className];
+---
+
+{href ? (
+  <a href={href} class:list={classes}><slot /></a>
+) : (
+  <button type={type} class:list={classes}><slot /></button>
+)}

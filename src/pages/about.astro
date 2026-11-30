@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+---
+
+<BaseLayout
+  title="About"
+  description="AptiWise Typing Academy is a free, minimalist typing test and touch-typing course. No account, no payment, no download."
+>
+  <Container size="narrow" class="pt-10 sm:pt-16">
+    <h1 class="text-xl text-text sm:text-2xl">About AptiWise Type</h1>
+    <article class="prose-quiet mt-6">
+      <p>
+        AptiWise Typing Academy combines a clean typing test with a structured touch-typing course. The idea is
+        simple: measure where you are, learn the right technique, and practise until it becomes natural.
+      </p>
+      <h2>What we believe</h2>
+      <ul>
+        <li><strong>Free, with no sign-up.</strong> Open the page and type. Nobody should need an account to practise.</li>
+        <li><strong>Technique before speed.</strong> Correct finger placement and accuracy come first; speed follows.</li>
+        <li><strong>Quiet design.</strong> The words you are typing should be the only thing that asks for attention.</li>
+        <li><strong>Your data stays with you.</strong> Progress will be saved in your own browser, not on our servers.</li>
+      </ul>
+      <h2>What's available</h2>
+      <p>
+        The site is new and growing. The typing test layout is ready, and live typing results, lessons and a
+        progress page are being built next. If you have an idea or find a problem, <a href="/contact/">get in touch</a>.
+      </p>
+    </article>
+  </Container>
+</BaseLayout>
