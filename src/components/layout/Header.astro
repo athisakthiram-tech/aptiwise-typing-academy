@@ -4,11 +4,11 @@ import Nav from './Nav.astro';
 import { site } from '@/config/site';
 ---
 
-<header class="py-6">
+<header class="pt-6 pb-4 sm:pt-8">
   <Container class="flex items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2 font-mono text-lg font-semibold text-text no-underline" aria-label={`${site.name} home`}>
-      <span aria-hidden="true" class="text-accent">▍</span>
-      <span>aptiwise<span class="text-muted">type</span></span>
+    <a href="/" class="flex items-center gap-1.5 font-mono text-[15px] text-text no-underline" aria-label={`${site.name} home`}>
+      <span aria-hidden="true" class="h-4 w-[3px] rounded-full bg-accent"></span>
+      <span>aptiwise<span class="text-sub-text">type</span></span>
     </a>
     <Nav />
   </Container>

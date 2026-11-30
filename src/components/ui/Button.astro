@@ -1,19 +1,21 @@
 ---
+/**
+ * Text-first action. Most actions on this site are quiet text links;
+ * `solid` is reserved for the rare primary call to action.
+ */
 interface Props {
-  /** When set, renders a link that looks like a button. */
   href?: string;
-  variant?: 'primary' | 'ghost';
+  variant?: 'text' | 'solid';
   type?: 'button' | 'submit';
   class?: string;
 }
 
-const { href, variant = 'primary', type = 'button', class: className = '' } = Astro.props;
-const base = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium no-underline transition-colors';
+const { href, variant = 'text', type = 'button', class: className = '' } = Astro.props;
 const variants = {
-  primary: 'bg-accent text-accent-ink hover:bg-accent/85',
-  ghost: 'text-muted hover:bg-surface hover:text-text',
+  text: 'text-control no-underline',
+  solid: 'inline-flex min-h-10 items-center rounded-md bg-surface px-4 text-sm text-text no-underline transition-colors duration-150 hover:bg-[#2c2f33]',
 };
-const classes = [base, variants[variant], className];
+const classes = [variants[variant], className];
 ---
 
 {href ? (

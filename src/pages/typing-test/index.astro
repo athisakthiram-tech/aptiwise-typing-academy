@@ -1,21 +1,17 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
-import TypingTestShell from '@/components/typing/TypingTestShell';
+import TestSection from '@/components/typing/TestSection.astro';
 ---
 
 <BaseLayout
   title="Typing Test – 15, 30, 60 and 120 Second Tests"
   description="Free online typing test. Choose 15 seconds, 30 seconds, 1 minute or 2 minutes and measure your words per minute and accuracy."
 >
-  <Container class="pt-10 sm:pt-16">
-    <h1 class="text-2xl font-semibold text-text sm:text-3xl">Typing test</h1>
-    <p class="mt-3 max-w-2xl text-muted">Choose how long you want to type. Shorter tests show your top speed; longer tests show how well you keep it up.</p>
-    <div class="mt-10"><TypingTestShell client:load defaultDuration={60} /></div>
-  </Container>
+  <TestSection heading="Typing test" duration={60} />
 
-  <Container size="narrow" class="mt-24">
-    <article class="prose-academy">
+  <Container class="mt-40">
+    <article class="prose-quiet">
       <h2>Which test length should I choose?</h2>
       <ul>
         <li><strong>15 seconds:</strong> a quick warm-up. Results jump around because one mistake has a big effect.</li>

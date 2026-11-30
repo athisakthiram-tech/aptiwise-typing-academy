@@ -3,15 +3,15 @@ import { LANGUAGES, TEST_DURATIONS, type LanguageId, type TestDuration } from '@
 import { englishWords } from '@/content/words/english';
 import { pickWords } from '@/lib/words';
 
-const WORD_COUNT = 40;
+const WORD_COUNT = 45;
 const wordLists: Record<LanguageId, readonly string[]> = { english: englishWords };
 
 type Props = { defaultDuration?: TestDuration };
 
 /**
- * Phase 1 placeholder for the typing test: settings, word preview and restart.
- * Live typing (input, timer, WPM, accuracy) is added in Phase 2 by the
- * typing engine in src/engine, which this component will call.
+ * Typing test layout: settings bar, timer, word area, restart and result row.
+ * Phase 1 shows the real layout with static words. The Phase 2 typing engine
+ * (src/engine) will drive the cursor, character colours, timer and results.
  */
 export default function TypingTestShell({ defaultDuration = 30 }: Props) {
   const [duration, setDuration] = useState<TestDuration>(defaultDuration);
@@ -22,12 +22,13 @@ export default function TypingTestShell({ defaultDuration = 30 }: Props) {
   const words = useMemo(() => pickWords(wordLists[language], WORD_COUNT, seed), [language, seed]);
 
   return (
-    <section aria-label="Typing test" className="fade-in">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-        <fieldset className="flex items-center gap-1">
-          <legend className="sr-only">Test duration</legend>
+    <section aria-label="Typing test">
+      {/* Settings: plain text controls, the selected one in the accent colour */}
+      <div className="-mx-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[13px]">
+        <fieldset className="flex items-center">
+          <legend className="sr-only">Test duration in seconds</legend>
           {TEST_DURATIONS.map((d) => (
-            <label key={d} className="cursor-pointer">
+            <label key={d}>
               <input
                 type="radio"
                 name={groupName}
@@ -36,51 +37,65 @@ export default function TypingTestShell({ defaultDuration = 30 }: Props) {
                 onChange={() => setDuration(d)}
                 className="peer sr-only"
               />
-              <span className="block rounded-md px-3 py-1.5 font-mono text-muted transition-colors hover:text-text peer-checked:bg-surface peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
-                {d}s
+              <span className="text-control block peer-checked:text-accent peer-focus-visible:bg-surface">
+                {d}
               </span>
             </label>
           ))}
         </fieldset>
 
-        <label className="flex items-center gap-2 text-muted">
-          <span>Language</span>
+        <span aria-hidden="true" className="text-sub">·</span>
+
+        <label className="flex items-center">
+          <span className="sr-only">Language</span>
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value as LanguageId)}
-            className="rounded-md border border-subtle bg-surface px-2 py-1.5 text-text"
+            className="text-control appearance-none bg-transparent lowercase focus-visible:bg-surface"
           >
             {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>{l.label}</option>
+              <option key={l.id} value={l.id} className="bg-surface text-text">{l.label}</option>
             ))}
           </select>
         </label>
       </div>
 
-      <div className="mt-8 flex items-baseline gap-3 font-mono">
-        <span className="text-3xl text-accent" aria-label={`${duration} second test`}>{duration}</span>
-        <span className="text-sm text-muted">seconds</span>
-      </div>
+      {/* Timer */}
+      <p className="mt-10 font-mono text-2xl text-accent" aria-label={`${duration} second test`}>
+        {duration}
+      </p>
 
+      {/* Words: three lines visible, the cursor sits before the first letter */}
       <p
-        className="mt-4 max-h-[7.5em] overflow-hidden font-mono text-xl leading-[2.5rem] text-muted sm:text-2xl sm:leading-[2.5rem]"
+        className="mt-3 h-[4.8em] overflow-hidden font-mono text-[1.3rem] leading-[1.6] text-sub sm:text-[1.6rem]"
         aria-label="Words to type"
       >
+        <span className="caret" aria-hidden="true" />
         {words.join(' ')}
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={() => setSeed((s) => s + 1)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm text-muted transition-colors hover:bg-surface hover:text-text"
-        >
-          <span aria-hidden="true">↻</span> New words
+      {/* Restart + keyboard hint */}
+      <div className="mt-8 flex items-center justify-center gap-6 text-[13px]">
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="text-control" aria-label="Restart with new words">
+          <span aria-hidden="true">↻</span> restart
         </button>
-        <p className="text-sm text-muted" role="status">
-          Live typing is coming soon. You can already pick your test length.
-        </p>
+        <span className="hidden items-center gap-1.5 text-sub-text sm:flex">
+          <kbd className="kbd">tab</kbd>+<kbd className="kbd">enter</kbd> restart
+        </span>
       </div>
+
+      {/* Small result row; filled in by the typing engine in Phase 2 */}
+      <dl className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-2 font-mono text-[13px]" aria-label="Last result">
+        {['wpm', 'acc', 'consistency'].map((label) => (
+          <div key={label} className="flex items-baseline gap-2">
+            <dt className="text-sub-text">{label}</dt>
+            <dd className="text-text">–</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-center text-[12px] text-sub-text" role="status">
+        Live typing is coming soon. Results will appear here.
+      </p>
     </section>
   );
 }

@@ -1,75 +1,46 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
-import TypingTestShell from '@/components/typing/TypingTestShell';
+import TestSection from '@/components/typing/TestSection.astro';
 ---
 
 <BaseLayout
   title="Free Typing Speed Test & Touch Typing Practice"
   description="Test your typing speed in 15, 30, 60 or 120 seconds and learn touch typing step by step. Free, no sign-up, works in your browser."
 >
-  <Container class="pt-10 sm:pt-16">
-    <h1 class="text-2xl font-semibold text-text sm:text-3xl">Test your typing speed</h1>
-    <p class="mt-3 max-w-2xl text-muted">
-      Pick a test length, type the words you see, and get your speed in words per minute and your accuracy.
-      No account, no download.
-    </p>
-    <div class="mt-10">
-      <TypingTestShell client:load defaultDuration={30} />
-    </div>
-  </Container>
+  <TestSection heading="Test your typing speed" duration={30} />
 
-  <Container class="mt-28">
-    <div class="max-w-3xl space-y-20">
-    <section aria-labelledby="learn">
-      <h2 id="learn" class="text-xl font-semibold text-text">Learn to type</h2>
-      <p class="mt-3 text-muted">
-        Touch typing means typing without looking at the keyboard, with each finger responsible for its own keys.
-        The academy will take you from the home row (<span class="font-mono text-text">a s d f</span>{' and '}<span class="font-mono text-text">j k l ;</span>) to full sentences, numbers and punctuation in short,
-        structured lessons.
+  <Container class="mt-40">
+    <article class="prose-quiet">
+      <h2>About this typing test</h2>
+      <p>
+        Choose a length, type the words on screen and see your speed in words per minute, your accuracy and how
+        consistent your pace was. It runs in your browser: no account, no download, and nothing you type is sent
+        anywhere.
       </p>
-      <p class="mt-5"><a href="/typing-practice/" class="text-accent no-underline hover:underline">Start practising →</a></p>
-    </section>
 
-    <section aria-labelledby="improve">
-      <h2 id="improve" class="text-xl font-semibold text-text">Improve your typing speed</h2>
-      <ul class="mt-3 space-y-2 text-muted">
-        <li><span class="text-text">Slow down first.</span> Accurate, even keystrokes build the muscle memory that later becomes speed.</li>
-        <li><span class="text-text">Keep your fingers on the home row.</span> Return to it after every key.</li>
-        <li><span class="text-text">Practise little and often.</span> Ten focused minutes a day beats one long session a week.</li>
-        <li><span class="text-text">Don't look down.</span> Looking at the keys feels faster today and keeps you slow later.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="popular">
-      <h2 id="popular" class="text-xl font-semibold text-text">Popular typing tests</h2>
-      <ul class="mt-4 divide-y divide-subtle border-y border-subtle">
-        <li>
-          <a href="/typing-test/30-seconds/" class="flex items-center justify-between py-4 no-underline hover:text-accent">
-            <span>30 second typing test</span><span class="text-sm text-muted">Quick check</span>
-          </a>
-        </li>
-        <li>
-          <a href="/typing-test/1-minute/" class="flex items-center justify-between py-4 no-underline hover:text-accent">
-            <span>1 minute typing test</span><span class="text-sm text-muted">The standard test</span>
-          </a>
-        </li>
-        <li>
-          <a href="/typing-test/" class="flex items-center justify-between py-4 no-underline hover:text-accent">
-            <span>All typing tests</span><span class="text-sm text-muted">15 s to 2 min</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="accuracy">
-      <h2 id="accuracy" class="text-xl font-semibold text-text">Why typing accuracy matters</h2>
-      <p class="mt-3 text-muted">
-        Every mistake costs more than one keystroke: you notice it, delete it and type it again. A typist at
-        40 words per minute with 98% accuracy often finishes a document sooner than one at 50 words per minute who
-        keeps going back. Many job typing tests also report accuracy alongside speed, so it is worth building both.
+      <h2>How speed is measured</h2>
+      <p>
+        One "word" is five characters, including spaces, so 250 correct characters in a minute is 50 WPM.
+        Accuracy is the share of keystrokes that were correct; a mistake you fix with Backspace still counts.
+        Consistency shows how even your pace was from second to second.
       </p>
-    </section>
-    </div>
+
+      <h2>Speed comes from accuracy</h2>
+      <p>
+        Each mistake costs more than one keystroke: you notice it, delete it and type it again. Keep your fingers
+        on the home row (<strong>a s d f</strong> and <strong>j k l ;</strong>), look at the screen rather than the
+        keys, and slow down whenever accuracy drops. Short daily practice builds speed faster than occasional long
+        sessions.
+      </p>
+
+      <h2>Popular tests</h2>
+      <p>
+        <a href="/typing-test/30-seconds/">30 second test</a> for a quick check,
+        the <a href="/typing-test/1-minute/">1 minute test</a> for the standard measure, or
+        <a href="/typing-test/">all test lengths</a>. To learn proper finger placement, start with
+        <a href="/typing-practice/">typing practice</a>.
+      </p>
+    </article>
   </Container>
 </BaseLayout>

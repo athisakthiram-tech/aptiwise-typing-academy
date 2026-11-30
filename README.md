@@ -11,7 +11,7 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Audit and architecture | Done |
-| 1 | Foundation: setup, design system, homepage, SEO pages | **Done (this PR)** |
+| 1 | Foundation: setup, design system (minimalist dark theme), homepage, SEO pages | **Done (this PR)** |
 | 2 | Typing engine: input, timer, WPM, accuracy, virtual keyboard | Next |
 | 3 | 30 lessons | Planned |
 | 4 | Progress dashboard (browser storage) | Planned |
@@ -49,6 +49,25 @@ npm run dev        # http://localhost:4321
 
 If Playwright can't download its browser, point it at an installed Chrome:
 `PW_CHROME_PATH=/path/to/chrome npm run test:e2e`.
+
+## Design system
+
+Premium minimalist dark theme: typing is the hero, controls are plain text, whitespace instead of borders and cards.
+All colours are CSS variables in `src/styles/global.css`:
+
+| Token | Value | Use |
+|---|---|---|
+| `bg` | `#191a1b` | page background |
+| `surface` | `#242629` | focus backgrounds, key hints |
+| `text` | `#d6d6d0` | primary text |
+| `sub` | `#777b80` | untyped words and other **large** secondary text (4.09:1, large-text only) |
+| `sub-text` | `#808489` | **small** secondary text: nav, hints, footer (4.63:1, WCAG AA) |
+| `accent` | `#e2b714` | used sparingly: selected option, timer, cursor |
+| `correct` | `#77b88a` | correctly typed characters (Phase 2) |
+| `error` | `#ca6b6b` | mistakes (Phase 2) |
+
+Fonts are self-hosted: JetBrains Mono for typing, Inter for the interface. Two weights only (400, 500).
+Motion is limited to colour fades and the cursor blink, and respects `prefers-reduced-motion`.
 
 ## Project structure
 

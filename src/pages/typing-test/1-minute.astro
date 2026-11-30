@@ -1,21 +1,17 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
-import TypingTestShell from '@/components/typing/TypingTestShell';
+import TestSection from '@/components/typing/TestSection.astro';
 ---
 
 <BaseLayout
   title="1 Minute Typing Test – Check Your WPM"
   description="Take a free 1 minute typing test. Type common English words for 60 seconds and see your words per minute and accuracy."
 >
-  <Container class="pt-10 sm:pt-16">
-    <h1 class="text-2xl font-semibold text-text sm:text-3xl">1 minute typing test</h1>
-    <p class="mt-3 max-w-2xl text-muted">Sixty seconds of common English words: the standard way to measure typing speed.</p>
-    <div class="mt-10"><TypingTestShell client:load defaultDuration={60} /></div>
-  </Container>
+  <TestSection heading="1 minute typing test" duration={60} />
 
-  <Container size="narrow" class="mt-24">
-    <article class="prose-academy">
+  <Container class="mt-40">
+    <article class="prose-quiet">
       <h2>Why one minute?</h2>
       <p>
         A one-minute test is long enough to smooth out a single slip but short enough to stay fully focused. That

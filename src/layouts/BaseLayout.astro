@@ -17,13 +17,13 @@ const { title, description, noindex } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1c1e21" />
+    <meta name="theme-color" content="#191a1b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Seo title={title} description={description} noindex={noindex} />
   </head>
   <body class="flex flex-col">
-    <a href="#main" class="sr-only rounded bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
+    <a href="#main" class="sr-only rounded bg-surface px-3 py-2 text-text focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
       Skip to content
     </a>
     <Header />

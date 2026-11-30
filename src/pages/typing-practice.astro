@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
-import Button from '@/components/ui/Button.astro';
 
 const levels = [
   { name: 'Foundation', text: 'Meet the keyboard, sit well and learn the home row: A S D F and J K L ;.' },
@@ -16,29 +15,29 @@ const levels = [
   description="Learn touch typing step by step, from the home row to full paragraphs. Free typing practice for beginners and improvers."
 >
   <Container size="narrow" class="pt-10 sm:pt-16">
-    <h1 class="text-2xl font-semibold text-text sm:text-3xl">Typing practice</h1>
-    <p class="mt-3 text-muted">
+    <h1 class="text-xl text-text sm:text-2xl">Typing practice</h1>
+    <p class="mt-3 text-[15px] leading-7 text-sub-text">
       The AptiWise academy is a step-by-step touch-typing course. Each lesson explains a few keys, shows which
       finger presses them, guides you through practice and checks your accuracy before you move on.
     </p>
-    <p class="mt-4 rounded-lg bg-surface px-4 py-3 text-sm text-muted">
-      Lessons are being written now. Until they open, the <a href="/typing-test/" class="text-accent underline">typing test</a> is a good way to practise.
+    <p class="mt-4 text-[13px] text-sub-text">
+      Lessons are being written now. Until they open, the <a href="/typing-test/" class="text-text underline decoration-sub">typing test</a> is a good way to practise.
     </p>
 
-    <h2 class="mt-14 text-xl font-semibold text-text">How the course is organised</h2>
+    <h2 class="mt-14 text-base text-text">How the course is organised</h2>
     <ol class="mt-5 space-y-6">
       {levels.map((level, i) => (
         <li class="flex gap-4">
-          <span class="font-mono text-accent">{String(i + 1).padStart(2, '0')}</span>
+          <span class="font-mono text-[13px] leading-6 text-sub">{String(i + 1).padStart(2, '0')}</span>
           <div>
-            <h3 class="font-semibold text-text">{level.name}</h3>
-            <p class="mt-1 text-muted">{level.text}</p>
+            <h3 class="text-[15px] text-text">{level.name}</h3>
+            <p class="mt-0.5 text-[15px] text-sub-text">{level.text}</p>
           </div>
         </li>
       ))}
     </ol>
 
-    <article class="prose-academy mt-14">
+    <article class="prose-quiet mt-14">
       <h2>Where should my fingers go?</h2>
       <p>
         Rest your left fingers on <strong>A, S, D and F</strong> and your right fingers on <strong>J, K, L and ;</strong>.
@@ -53,6 +52,6 @@ const levels = [
       </p>
     </article>
 
-    <div class="mt-10"><Button href="/typing-test/">Take a typing test</Button></div>
+    <p class="mt-10 text-[13px]"><a href="/typing-test/" class="text-text no-underline hover:underline">Take a typing test →</a></p>
   </Container>
 </BaseLayout>

@@ -44,15 +44,15 @@ test('unknown pages show the 404 page and are not indexed', async ({ page }) => 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
-test('duration picker and new-words button work', async ({ page }) => {
+test('duration picker and restart work', async ({ page }) => {
   await page.goto('/');
   const words = page.getByLabel('Words to type');
   const before = await words.textContent();
 
-  await page.getByText('60s', { exact: true }).click();
+  await page.locator('fieldset').getByText('60', { exact: true }).click();
   await expect(page.getByLabel('60 second test')).toBeVisible();
 
-  await page.getByRole('button', { name: 'New words' }).click();
+  await page.getByRole('button', { name: 'Restart with new words' }).click();
   await expect(words).not.toHaveText(before ?? '');
 });
 
@@ -63,9 +63,9 @@ test('keyboard-only: skip link, radio arrows and nav are reachable', async ({ pa
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 
   // Duration options are a native radio group, so arrow keys move between them.
-  await page.getByRole('radio', { name: '30s' }).focus();
+  await page.getByRole('radio', { name: '30' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('radio', { name: '60s' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: '60' })).toBeChecked();
 });
 
 test('robots.txt and sitemap are published', async ({ request }) => {

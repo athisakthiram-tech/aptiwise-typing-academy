@@ -1,28 +1,35 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 
 /*
- * Theme tokens. Every colour in the UI comes from here, so a future theme
- * switcher only has to swap these values.
- *  bg        page background (charcoal)
- *  surface   slightly lighter areas (inputs, selected pills)
- *  text      main readable text
- *  muted     secondary text and untyped words
- *  subtle    borders and dividers
- *  accent    the one highlight colour (calm mint)
+ * AptiWise Type: theme tokens.
+ * Every colour comes from here. A new theme only needs to override these values.
+ *
+ *  bg         page background
+ *  surface    secondary surface (focus backgrounds, notes)
+ *  text       primary text
+ *  sub        secondary colour, for LARGE text (untyped words) and non-text marks.
+ *             #777b80 is 4.09:1 on bg, so it only passes contrast at large sizes.
+ *  sub-text   secondary colour for SMALL text (nav, hints, footer); 4.63:1 on bg.
+ *  accent     yellow, used sparingly: selected option, timer, cursor
+ *  correct    correctly typed characters
+ *  error      mistakes (restrained muted red, 4.84:1 on bg)
  */
 @theme {
-  --color-bg: #1c1e21;
-  --color-surface: #25282c;
-  --color-text: #e4e6e9;
-  --color-muted: #8b929b;
-  --color-subtle: #3a3e44;
-  --color-accent: #5fd3a5;
-  --color-accent-ink: #0f2a20;
-  --color-error: #f2777a;
+  --color-bg: #191a1b;
+  --color-surface: #242629;
+  --color-text: #d6d6d0;
+  --color-sub: #777b80;
+  --color-sub-text: #808489;
+  --color-accent: #e2b714;
+  --color-correct: #77b88a;
+  --color-error: #ca6b6b;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ease-quiet: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
@@ -30,30 +37,44 @@
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
+    font-weight: 400;
     -webkit-text-size-adjust: 100%;
     color-scheme: dark;
+    font-feature-settings: 'cv11', 'ss01';
   }
   body { @apply min-h-dvh antialiased leading-relaxed; }
-  ::selection { background: color-mix(in srgb, var(--color-accent) 35%, transparent); }
-  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); color: var(--color-text); }
+  :focus-visible { outline: 1px solid var(--color-sub-text); outline-offset: 4px; border-radius: 4px; }
   a { @apply underline-offset-4; }
+  h1, h2, h3 { font-weight: 500; letter-spacing: -0.01em; }
 }
 
 @layer components {
-  /* Readable long-form text for SEO and info pages. */
-  .prose-academy { @apply max-w-prose text-[17px] text-muted; }
-  .prose-academy h2 { @apply mt-12 mb-3 text-xl font-semibold text-text; }
-  .prose-academy h3 { @apply mt-8 mb-2 text-base font-semibold text-text; }
-  .prose-academy p { @apply my-4; }
-  .prose-academy ul, .prose-academy ol { @apply my-4 space-y-2 pl-5; }
-  .prose-academy ul { @apply list-disc; }
-  .prose-academy ol { @apply list-decimal; }
-  .prose-academy a { @apply text-accent underline; }
-  .prose-academy strong { @apply font-semibold text-text; }
+  /* Text-style control: plain word that changes colour. Used for durations, restart, nav. */
+  .text-control {
+    @apply cursor-pointer rounded px-1.5 py-1 text-sub-text transition-colors duration-150 ease-quiet hover:text-text;
+  }
+
+  /* Small keyboard key hint, e.g. tab + enter. */
+  .kbd {
+    @apply rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-sub-text;
+  }
+
+  /* Quiet long-form text for SEO and info pages. */
+  .prose-quiet { @apply max-w-[62ch] text-[15px] leading-7 text-sub-text; }
+  .prose-quiet h2 { @apply mt-12 mb-3 text-base text-text; }
+  .prose-quiet h3 { @apply mt-8 mb-2 text-[15px] text-text; }
+  .prose-quiet p { @apply my-4; }
+  .prose-quiet ul, .prose-quiet ol { @apply my-4 space-y-2 pl-5; }
+  .prose-quiet ul { @apply list-disc marker:text-sub; }
+  .prose-quiet ol { @apply list-decimal marker:text-sub; }
+  .prose-quiet a { @apply text-text underline decoration-sub hover:decoration-text; }
+  .prose-quiet strong { @apply font-medium text-text; }
 }
 
-/* Subtle entrance animation; switched off for people who prefer less motion. */
+/* Thin typing cursor. Blinks slowly; stays solid for people who prefer less motion. */
+.caret { @apply inline-block h-[1.15em] w-[2px] translate-y-[0.18em] rounded-full bg-accent align-baseline; }
 @media (prefers-reduced-motion: no-preference) {
-  .fade-in { animation: fade-in 0.4s ease-out both; }
-  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .caret { animation: caret-blink 1.1s steps(1) infinite; }
+  @keyframes caret-blink { 50% { opacity: 0; } }
 }
