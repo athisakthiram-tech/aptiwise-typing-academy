@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatWhen, summarise, type ActivityEntry, type Best } from '@/progress';
 import { getProgressStore, useProgress } from './useProgress';
 

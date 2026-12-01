@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const KEY = 'aptiwise-type:progress';
+/**
+ * These tests pause the fake clock for exact timings. Preact runs effects
+ * (focus, saving) on the next animation frame, which a paused clock never
+ * reaches, so move it on a little after interactions. This never affects
+ * measured typing time, which starts at the first keystroke.
+ */
+const settle = (page: Page) => page.clock.runFor(200);
 const target = (page: Page) =>
   page.locator('[data-testid="words"] .ch').evaluateAll((els) => els.map((e) => e.textContent ?? '').join(''));
 
@@ -12,6 +19,7 @@ const target = (page: Page) =>
 async function takeAssessment(page: Page, slug: string, opts: { seconds: number; mistakes?: number; wrongAll?: boolean }) {
   await page.goto(`/lessons/${slug}/`);
   await page.getByRole('button', { name: 'assessment' }).click();
+  await settle(page);
   await expect(page.getByTestId('typing-input')).toBeFocused();
   const text = await target(page);
   if (opts.wrongAll) {
@@ -26,6 +34,7 @@ async function takeAssessment(page: Page, slug: string, opts: { seconds: number;
     await page.clock.runFor(opts.seconds * 1000);
     await page.keyboard.type(text.slice(half));
   }
+  await settle(page);
   await expect(page.getByTestId('assessment-verdict')).toBeVisible();
   return text;
 }
@@ -41,9 +50,11 @@ test('a passed lesson survives a refresh and shows on the lesson list', async ({
   await expect(page.getByTestId('assessment-verdict')).toHaveText('Passed');
 
   await page.reload();
+  await settle(page);
   await expect(page.getByTestId('lesson-best')).toContainText('completed · 1 attempt');
 
   await page.goto('/lessons/');
+  await settle(page);
   await expect(page.getByTestId('lessons-summary')).toContainText('1 / 30 completed');
   const items = page.getByTestId('lessons-beginner').locator('li');
   await expect(items.nth(0)).toHaveAttribute('data-state', 'completed');
@@ -77,12 +88,14 @@ test('the dashboard shows exactly what was achieved', async ({ page }) => {
   // A 15 s typing test: 25 correct characters = 20 wpm, 100%.
   await page.goto('/');
   await page.locator('fieldset').getByText('15', { exact: true }).click();
+  await settle(page);
   await expect(page.getByTestId('typing-input')).toBeFocused();
   await page.keyboard.type((await target(page)).slice(0, 25));
   await page.clock.runFor(15_200);
   await expect(page.getByTestId('results')).toBeVisible();
 
   await page.goto('/progress/');
+  await settle(page);
   await expect(page.getByTestId('completed-count')).toHaveText('1');
   await expect(page.getByTestId('percent')).toHaveText('3%'); // 1 of 30
   await expect(page.getByTestId('recommended')).toContainText('Lesson 2: Middle fingers: D and K');
@@ -104,12 +117,14 @@ test('the dashboard shows exactly what was achieved', async ({ page }) => {
 test('retrying a completed lesson can set a new personal best', async ({ page }) => {
   await takeAssessment(page, 'home-keys-f-and-j', { seconds: 60 }); // slow
   await page.getByRole('button', { name: 'retry' }).click();
+  await settle(page);
   await expect(page.getByTestId('typing-input')).toBeFocused();
   const text = await target(page);
   const half = Math.floor(text.length / 2);
   await page.keyboard.type(text.slice(0, half));
   await page.clock.runFor(20_000); // faster than before
   await page.keyboard.type(text.slice(half));
+  await settle(page);
 
   await expect(page.getByTestId('new-best')).toContainText('speed');
   await expect(page.getByTestId('lesson-best')).toContainText(`${Math.round(text.length / 5 / (20 / 60))} wpm`);
@@ -119,9 +134,11 @@ test('retrying a completed lesson can set a new personal best', async ({ page })
 test('a failed retry never un-completes a lesson', async ({ page }) => {
   await takeAssessment(page, 'home-keys-f-and-j', { seconds: 30 });
   await page.getByRole('button', { name: 'retry' }).click();
+  await settle(page);
   await expect(page.getByTestId('typing-input')).toBeFocused();
   const text = await target(page);
   await page.keyboard.type(text.replace(/[fj]/g, (c) => (c === 'f' ? 'j' : 'f')));
+  await settle(page);
   await expect(page.getByTestId('assessment-verdict')).toHaveText('Not yet');
   await expect(page.getByTestId('lesson-best')).toContainText('completed · 2 attempts');
 });
@@ -129,9 +146,11 @@ test('a failed retry never un-completes a lesson', async ({ page }) => {
 test('reset asks for confirmation; cancel keeps progress, confirm deletes it', async ({ page }) => {
   await takeAssessment(page, 'home-keys-f-and-j', { seconds: 30 });
   await page.goto('/progress/');
+  await settle(page);
   await expect(page.getByTestId('completed-count')).toHaveText('1');
 
   await page.getByRole('button', { name: 'reset progress' }).click();
+  await settle(page);
   await expect(page.getByRole('alertdialog')).toContainText("can't be undone");
   await expect(page.getByRole('button', { name: 'cancel' })).toBeFocused(); // safe default
   await page.keyboard.press('Enter');
@@ -144,11 +163,13 @@ test('reset asks for confirmation; cancel keeps progress, confirm deletes it', a
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
 
   await page.goto('/lessons/');
+  await settle(page);
   await expect(page.getByTestId('lessons-beginner').locator('li').nth(0)).toHaveAttribute('data-state', 'current');
 });
 
 test('the empty dashboard is honest', async ({ page }) => {
   await page.goto('/progress/');
+  await settle(page);
   await expect(page.getByTestId('completed-count')).toHaveText('0');
   await expect(page.getByTestId('recommended')).toContainText('Lesson 1: Find your home: F and J');
   await expect(page.getByTestId('empty')).toBeVisible();
@@ -161,6 +182,7 @@ test('corrupted saved data does not break the site and is backed up', async ({ p
   page.on('pageerror', (e) => errors.push(e.message));
   await page.evaluate((k) => localStorage.setItem(k, '{"version":1,"lessons":'), KEY);
   await page.goto('/progress/');
+  await settle(page);
   await expect(page.getByTestId('corrupt-note')).toBeVisible();
   await expect(page.getByTestId('completed-count')).toHaveText('0');
   expect(await page.evaluate(() => localStorage.getItem('aptiwise-type:progress:backup'))).toBe('{"version":1,"lessons":');
@@ -168,6 +190,7 @@ test('corrupted saved data does not break the site and is backed up', async ({ p
   // And the site keeps working: a new pass is saved normally.
   await takeAssessment(page, 'home-keys-f-and-j', { seconds: 30 });
   await page.goto('/progress/');
+  await settle(page);
   await expect(page.getByTestId('completed-count')).toHaveText('1');
   expect(errors).toEqual([]);
 });
@@ -182,6 +205,7 @@ test('blocked storage: lessons still work and the dashboard explains', async ({ 
   await expect(page.getByTestId('assessment-verdict')).toHaveText('Passed');
   await expect(page.getByTestId('lesson-best')).toContainText('completed'); // kept in memory for this visit
   await page.goto('/progress/');
+  await settle(page);
   await expect(page.getByTestId('not-persistent')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -189,7 +213,9 @@ test('blocked storage: lessons still work and the dashboard explains', async ({ 
 test('progress is shared between open tabs', async ({ page, context }) => {
   const other = await context.newPage();
   await other.goto('/lessons/');
+  await settle(other);
   await expect(other.getByTestId('lessons-beginner').locator('li').nth(0)).toHaveAttribute('data-state', 'current');
   await takeAssessment(page, 'home-keys-f-and-j', { seconds: 30 });
+  await settle(other);
   await expect(other.getByTestId('lessons-beginner').locator('li').nth(0)).toHaveAttribute('data-state', 'completed');
 });

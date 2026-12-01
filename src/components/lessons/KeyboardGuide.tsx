@@ -1,7 +1,8 @@
 import { describeKey, keyboardRows, keyFor } from '@/engine';
 
 /** Row indent in key widths, so the keys stagger like a real keyboard. */
-const rowOffset = ['0', '0.75rem', '1.1rem', '1.65rem'];
+// Classes, not inline styles, so the strict Content Security Policy allows them.
+const rowOffset = ['pl-0', 'pl-3', 'pl-[1.1rem]', 'pl-[1.65rem]'];
 
 /**
  * Quiet QWERTY keyboard that highlights the next key (and Shift, if needed)
@@ -21,7 +22,7 @@ export function KeyboardGuide({ nextChar }: { nextChar: string | undefined }) {
     <div className="hidden sm:block" data-testid="keyboard-guide">
       <div aria-hidden="true" className="mx-auto w-fit space-y-1.5">
         {keyboardRows.map((row, r) => (
-          <div key={r} className="flex gap-1.5" style={{ paddingLeft: rowOffset[r] }}>
+          <div key={r} className={`flex gap-1.5 ${rowOffset[r]}`}>
             {r === 3 && <span className={`${keyClass(info?.shift === 'left')} w-14`}>shift</span>}
             {row.map((k) => (
               <span key={k} className={`${keyClass(k === target)} w-8`} data-key={k} data-active={k === target ? '' : undefined}>

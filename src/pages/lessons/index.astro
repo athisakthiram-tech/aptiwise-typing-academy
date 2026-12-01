@@ -18,7 +18,7 @@ import { formatKeys, lessons, levelNames, levels } from '@/content/lessons';
     </p>
 
     <LessonList
-      client:load
+      client:idle
       levels={levels.map((level) => ({
         id: level,
         name: levelNames[level],

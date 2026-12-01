@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assessResult, describeKey, TypingSession, type InputAction, type MasteryCriteria } from '@/engine';
 import { TypingSurface } from '@/components/typing/TypingSurface';
 import { useEngineSession } from '@/components/typing/useEngineSession';
@@ -98,7 +98,7 @@ export default function LessonPractice({ lessonId, exercises, assessment, next }
       </ol>
 
       <div className="mt-6 flex items-baseline justify-between gap-4 text-[13px]">
-        <p className="text-text" data-testid="step-title">
+        <p className="text-text" data-testid="step-title" aria-live="polite">
           {step.kind === 'assessment' ? 'Assessment' : `Exercise ${stepIndex + 1}: ${step.title}`}
         </p>
         <p className="font-mono text-sub-text" data-testid="step-progress">

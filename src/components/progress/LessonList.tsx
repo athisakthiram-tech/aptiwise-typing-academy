@@ -50,7 +50,7 @@ export default function LessonList({ levels }: { levels: { id: string; name: str
                     >
                       {state ? marker[state] : ''}
                     </span>
-                    <span className="w-6 shrink-0 font-mono text-[13px] text-sub">{String(l.id).padStart(2, '0')}</span>
+                    <span className="w-6 shrink-0 font-mono text-[13px] text-sub-text">{String(l.id).padStart(2, '0')}</span>
                     <span className={`flex-1 text-[15px] ${state === 'upcoming' ? 'text-sub-text' : 'text-text'}`}>
                       {l.title}
                       {state && state !== 'upcoming' && <span className="sr-only"> ({state})</span>}

@@ -2,10 +2,12 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
 import TestSection from '@/components/typing/TestSection.astro';
+import { site } from '@/config/site';
 ---
 
 <BaseLayout
-  title="Free Typing Speed Test & Touch Typing Practice"
+  title="Free Typing Speed Test & Typing Lessons"
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.fullName, alternateName: site.name, url: site.url + '/' }}
   description="Test your typing speed in 15, 30, 60 or 120 seconds and learn touch typing step by step. Free, no sign-up, works in your browser."
 >
   <TestSection heading="Test your typing speed" duration={30} />

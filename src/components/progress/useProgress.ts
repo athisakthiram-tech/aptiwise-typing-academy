@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'preact/compat';
 import { ProgressStore, STORAGE_KEY, browserStorage, type StoreState } from '@/progress';
 
 let store: ProgressStore | null = null;

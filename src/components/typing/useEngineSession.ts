@@ -1,4 +1,5 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'preact/hooks';
+import { useSyncExternalStore } from 'preact/compat';
 import type { SessionSnapshot, TypingSession } from '@/engine';
 
 /** How often the UI asks the engine whether time is up. */

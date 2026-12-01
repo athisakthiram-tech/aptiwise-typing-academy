@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
 import LessonPractice from '@/components/lessons/LessonPractice';
 import { formatKeys, lessons, levelNames, neighbours, type Lesson } from '@/content/lessons';
+import { site } from '@/config/site';
 
 export function getStaticPaths() {
   return lessons.map((lesson) => ({ params: { slug: lesson.slug }, props: { lesson } }));
@@ -12,10 +13,23 @@ interface Props { lesson: Lesson }
 const { lesson } = Astro.props;
 const { prev, next } = neighbours(lesson);
 const { minAccuracy, minWpm } = lesson.assessment;
+const url = (path: string) => new URL(path, site.url).toString();
+// Matches the breadcrumb shown on the page.
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Typing lessons', item: url('/lessons/') },
+    { '@type': 'ListItem', position: 2, name: `Lesson ${lesson.id}: ${lesson.title}`, item: url(`/lessons/${lesson.slug}/`) },
+  ],
+};
+// Lessons 21+ have numbers and symbols: point to a longer test; earlier ones to a short one.
+const testLink = lesson.id <= 10 ? { href: '/typing-test/30-seconds/', label: '30 second typing test' } : { href: '/typing-test/1-minute/', label: '1 minute typing test' };
 ---
 
 <BaseLayout
-  title={`Lesson ${lesson.id}: ${lesson.title} – Touch Typing`}
+  title={`Typing Lesson ${lesson.id}: ${lesson.title}`}
+  jsonLd={breadcrumbs}
   description={`Free touch typing lesson ${lesson.id} of 30. ${lesson.objective}`}
 >
   <Container class="pt-10 sm:pt-14">
@@ -31,10 +45,12 @@ const { minAccuracy, minWpm } = lesson.assessment;
     <p class="mt-2 max-w-[62ch] text-[15px] text-text/90">{lesson.objective}</p>
 
     <div class="mt-6 grid gap-x-12 gap-y-6 text-[15px] leading-7 text-sub-text md:grid-cols-[1fr_16rem]">
-      <div class="max-w-[62ch] space-y-3">
+      <section class="max-w-[62ch] space-y-3" aria-labelledby="about-lesson">
+        <h2 id="about-lesson" class="text-[13px] font-normal lowercase text-sub-text">about this lesson</h2>
         {lesson.explanation.map((p) => <p>{p}</p>)}
-      </div>
-      <div class="space-y-3 text-[14px]">
+      </section>
+      <section class="space-y-3 text-[14px]" aria-labelledby="fingers">
+        <h2 id="fingers" class="text-[13px] font-normal lowercase text-sub-text">keys and fingers</h2>
         {lesson.newKeys.length > 0 && (
           <p>
             <span class="text-[12px]">new keys</span><br />
@@ -44,10 +60,15 @@ const { minAccuracy, minWpm } = lesson.assessment;
         <ul class="space-y-1.5">
           {lesson.fingerTips.map((tip) => <li>{tip}</li>)}
         </ul>
-      </div>
+      </section>
     </div>
 
-    <div class="mt-12">
+    <h2 class="mt-12 text-[13px] font-normal lowercase text-sub-text">practice</h2>
+
+    <noscript>
+      <p class="mt-4 text-[13px] text-sub-text">The practice area needs JavaScript. Turn it on in your browser to type the exercises; the lesson guide above works without it.</p>
+    </noscript>
+    <div class="mt-4">
       <LessonPractice
         client:load
         lessonId={lesson.id}
@@ -59,7 +80,8 @@ const { minAccuracy, minWpm } = lesson.assessment;
 
     <p class="mt-10 text-[13px] text-sub-text" data-testid="pass-criteria">
       To pass: {minAccuracy}% accuracy{minWpm > 0 ? ` and ${minWpm} words per minute` : ', no speed target'}.
-      Fixed mistakes still count, so steady and careful beats fast.
+      Fixed mistakes still count, so steady and careful beats fast. Want to see how your speed is growing? Try the
+      <a href={testLink.href} class="text-text underline decoration-sub">{testLink.label}</a>.
     </p>
 
     <nav aria-label="Lesson navigation" class="-mx-1.5 mt-16 flex justify-between gap-4 text-[13px]">

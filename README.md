@@ -14,14 +14,14 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 | 1 | Foundation: setup, design system (minimalist dark theme), homepage, SEO pages | Done |
 | 2 | Typing engine: input, timer, net/raw WPM, accuracy, consistency, results | Done |
 | 3 | 30 lessons with exercises, assessments and finger guidance | Done |
-| 4 | Saved progress (localStorage) and learner dashboard | **Done (this PR)** |
-| 5 | SEO expansion, accessibility, performance | Planned |
+| 4 | Saved progress (localStorage) and learner dashboard | Done |
+| 5 | SEO, accessibility (WCAG 2.2 AA), performance and security hardening | **Done (this PR)** |
 | 6 | Cloudflare Pages deployment and domain | Planned (needs owner approval) |
 
 ## Tech stack
 
 - [Astro](https://astro.build) with static output: every page is plain HTML built ahead of time.
-- React only for interactive "islands" (currently just the typing test area).
+- [Preact](https://preactjs.com) (React-compatible, ~10 KB) only for interactive "islands": the typing test, lessons, lesson list and dashboard.
 - TypeScript (strict), Tailwind CSS v4.
 - Vitest for unit tests, Playwright for browser tests (desktop and mobile).
 - No backend, no database, no authentication, no paid or AI APIs.
@@ -61,7 +61,7 @@ All colours are CSS variables in `src/styles/global.css`:
 | `surface` | `#242629` | focus backgrounds, key hints |
 | `text` | `#d6d6d0` | primary text |
 | `sub` | `#777b80` | untyped words and other **large** secondary text (4.09:1, large-text only) |
-| `sub-text` | `#808489` | **small** secondary text: nav, hints, footer (4.63:1, WCAG AA) |
+| `sub-text` | `#8c9095` | **small** secondary text: nav, hints, footer (5.43:1 on bg, 4.72:1 on surface, WCAG AA) |
 | `accent` | `#e2b714` | used sparingly: selected option, timer, cursor |
 | `correct` | `#77b88a` | correctly typed characters |
 | `error` | `#ca6b6b` | mistakes (also underlined, so not colour-only) |
@@ -141,6 +141,22 @@ React-independent module in `src/progress/`:
 Only results are stored (no names, typed text or device details). A lesson is **completed** once its assessment
 is passed and stays completed. Bests only go up. **Reset progress** on `/progress/` deletes everything after a
 confirmation. To change the stored shape, add a migration step in `migrate.ts` and bump `CURRENT_VERSION`.
+
+## Quality budgets (Phase 5)
+
+| Area | What is enforced | Where |
+|---|---|---|
+| JavaScript | all client JS < 40 KB gzipped, no file > 15 KB (currently ~27 KB total) | `tests/e2e/security.spec.ts` |
+| Accessibility | zero axe-core WCAG 2.0/2.1/2.2 A+AA violations on every page type and key states | `tests/e2e/a11y.spec.ts` |
+| Security | strict CSP on every page (no `unsafe-inline`/`unsafe-eval`), no third-party requests, no secrets in bundles | `tests/e2e/security.spec.ts` |
+| No JavaScript | pages readable, lesson links work, interactive areas explain themselves | `tests/e2e/no-js.spec.ts` |
+
+- **CSP**: emitted by Astro (`security.csp` in `astro.config.mjs`) as a hashed `<meta>` tag. Don't add inline
+  `style="…"` attributes or external scripts/fonts; they will be blocked. `public/_headers` adds the headers a meta
+  tag can't (frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy) once deployed on Cloudflare Pages.
+- **Fonts**: self-hosted, Latin files preloaded; assets are never inlined as `data:` URLs.
+- **CSS** is inlined into each page (no render-blocking request).
+- No analytics, tracking or third-party requests.
 
 ## Routes
 
