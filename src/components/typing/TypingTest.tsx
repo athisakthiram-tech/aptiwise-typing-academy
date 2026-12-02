@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId } from 'preact/hooks';
 import { LANGUAGES, TEST_DURATIONS, type LanguageId, type TestDuration } from '@/config/site';
 import { useTypingTest } from './useTypingTest';
 import { TypingSurface } from './TypingSurface';
@@ -12,6 +12,17 @@ export default function TypingTest({ defaultDuration = 30 }: Props) {
   const groupName = useId();
   const { status, result } = snapshot;
   const secondsLeft = Math.ceil(snapshot.remainingMs / 1000);
+
+  // Screen-reader announcements. The text only changes at key moments
+  // (start, 10 s left, pause, finish), so the live region isn't chatty.
+  const announcement =
+    status === 'finished' && result
+      ? `Test complete. ${Math.round(result.netWpm)} words per minute, ${Math.round(result.accuracy)} percent accuracy.`
+      : snapshot.paused
+        ? 'Test paused while the page is hidden.'
+        : status === 'running'
+          ? secondsLeft <= 10 ? '10 seconds left.' : `Test started. ${duration} seconds.`
+          : '';
 
   return (
     <section aria-label="Typing test">
@@ -36,12 +47,12 @@ export default function TypingTest({ defaultDuration = 30 }: Props) {
             </label>
           ))}
         </fieldset>
-        <span aria-hidden="true" className="text-sub">·</span>
+        <span aria-hidden="true" className="text-sub-text">·</span>
         <label className="flex items-center">
           <span className="sr-only">Language</span>
           <select
             value={language}
-            onChange={(e) => restart({ language: e.target.value as LanguageId })}
+            onChange={(e) => restart({ language: e.currentTarget.value as LanguageId })}
             className="text-control appearance-none bg-transparent lowercase focus-visible:bg-surface"
           >
             {LANGUAGES.map((l) => (
@@ -77,11 +88,7 @@ export default function TypingTest({ defaultDuration = 30 }: Props) {
         </span>
       </div>
 
-      <p className="sr-only" role="status" aria-live="polite">
-        {status === 'finished' && result
-          ? `Test complete. ${Math.round(result.netWpm)} words per minute, ${Math.round(result.accuracy)} percent accuracy.`
-          : ''}
-      </p>
+      <p className="sr-only" role="status" aria-live="polite" data-testid="announcer">{announcement}</p>
     </section>
   );
 }

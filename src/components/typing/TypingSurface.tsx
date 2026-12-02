@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { classifyKeydown, interpretBeforeInput, type InputAction, type SessionSnapshot } from '@/engine';
 import { WordsView } from './WordsView';
 
@@ -28,6 +28,11 @@ export function TypingSurface({ snapshot, onInput, focusKey, className = 'text-[
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const { status } = snapshot;
+  const describedBy = useId();
+  // The visual text is aria-hidden (one span per letter is unreadable for
+  // screen readers), so describe the next few words in plain text instead.
+  const rest = snapshot.target.slice(snapshot.cursor);
+  const upcoming = rest.split(' ').slice(0, 8).join(' ');
 
   const focusInput = useCallback(() => {
     const el = inputRef.current;
@@ -37,26 +42,29 @@ export function TypingSurface({ snapshot, onInput, focusKey, className = 'text-[
     el.setSelectionRange(1, 1);
   }, []);
 
-  // Native beforeinput (React's onBeforeInput lacks inputType).
+  // The listener is attached once and always calls the *current* session via a
+  // ref. Re-attaching it in an effect after each restart left a short gap (until
+  // the next animation frame) in which keystrokes still went to the old test.
+  const onInputRef = useRef(onInput);
+  onInputRef.current = onInput;
+
+  // Native beforeinput (the JSX onBeforeInput event lacks inputType).
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     const onBeforeInput = (e: InputEvent) => {
       e.preventDefault();
-      interpretBeforeInput({ inputType: e.inputType, data: e.data })?.forEach(onInput);
+      interpretBeforeInput({ inputType: e.inputType, data: e.data })?.forEach((a) => onInputRef.current(a));
     };
-    const block = (e: Event) => e.preventDefault();
+    // Paste and drop arrive here too (insertFromPaste / insertFromDrop) and are
+    // cancelled like every other input, so no separate paste listener is needed.
     el.addEventListener('beforeinput', onBeforeInput);
-    el.addEventListener('paste', block);
-    el.addEventListener('drop', block);
-    return () => {
-      el.removeEventListener('beforeinput', onBeforeInput);
-      el.removeEventListener('paste', block);
-      el.removeEventListener('drop', block);
-    };
-  }, [onInput]);
+    return () => el.removeEventListener('beforeinput', onBeforeInput);
+  }, []);
 
-  useEffect(() => {
+  // Layout effect (runs right after the update, before the next key event) so
+  // focus is back on the input by the time someone types after a restart.
+  useLayoutEffect(() => {
     if (status === 'idle') focusInput();
   }, [focusKey, status, focusInput]);
 
@@ -77,20 +85,22 @@ export function TypingSurface({ snapshot, onInput, focusKey, className = 'text-[
       <input
         ref={inputRef}
         aria-label="Type the words shown"
+        aria-describedby={describedBy}
         className="absolute inset-0 h-full w-full cursor-default text-[16px] opacity-0"
-        defaultValue={SENTINEL}
+        value={SENTINEL}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
-        spellCheck={false}
+        spellcheck={false}
         inputMode="text"
-        enterKeyHint="next"
+        enterkeyhint="next"
         onKeyDown={(e) => { if (classifyKeydown(e) === 'block') e.preventDefault(); }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onSelect={(e) => e.currentTarget.setSelectionRange(1, 1)}
         data-testid="typing-input"
       />
+      <p id={describedBy} className="sr-only">{upcoming ? `Next: ${upcoming}` : 'End of text.'}</p>
       <div
         className={`words font-mono ${className}`}
         data-state={status}

@@ -54,7 +54,7 @@ test('keyboard-only: skip link, radio arrows and nav are reachable', async ({ pa
   await expect(page.getByTestId('typing-input')).toBeFocused();
   // The test grabs focus on load, so walk the page with the keyboard from the logo:
   // Shift+Tab must land on the skip link (the first stop on the page), and it must show.
-  await page.getByRole('link', { name: 'AptiWise Type home' }).focus();
+  await page.getByRole('link', { name: 'aptiwisetype home' }).focus();
   await page.keyboard.press('Shift+Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();

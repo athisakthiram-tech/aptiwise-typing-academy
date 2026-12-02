@@ -13,6 +13,9 @@ const { heading, duration } = Astro.props;
 
 <Container class="pt-10 sm:pt-16">
   <h1 class="text-[13px] font-normal text-sub-text">{heading}</h1>
+  <noscript>
+    <p class="mt-6 text-[13px] text-sub-text">The interactive typing area needs JavaScript. Turn it on in your browser to start typing; everything else on this page works without it.</p>
+  </noscript>
   <div class="mt-6">
     <TypingTest client:load defaultDuration={duration} />
   </div>

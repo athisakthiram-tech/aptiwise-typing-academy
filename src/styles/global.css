@@ -11,7 +11,7 @@
  *  text       primary text
  *  sub        secondary colour, for LARGE text (untyped words) and non-text marks.
  *             #777b80 is 4.09:1 on bg, so it only passes contrast at large sizes.
- *  sub-text   secondary colour for SMALL text (nav, hints, footer); 4.63:1 on bg.
+ *  sub-text   secondary colour for SMALL text (nav, hints, footer); 5.43:1 on bg, 4.72:1 on surface.
  *  accent     yellow, used sparingly: selected option, timer, cursor
  *  correct    correctly typed characters
  *  error      mistakes (restrained muted red, 4.84:1 on bg)
@@ -21,7 +21,7 @@
   --color-surface: #242629;
   --color-text: #d6d6d0;
   --color-sub: #777b80;
-  --color-sub-text: #808489;
+  --color-sub-text: #8c9095;
   --color-accent: #e2b714;
   --color-correct: #77b88a;
   --color-error: #ca6b6b;
@@ -44,7 +44,8 @@
   }
   body { @apply min-h-dvh antialiased leading-relaxed; }
   ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); color: var(--color-text); }
-  :focus-visible { outline: 1px solid var(--color-sub-text); outline-offset: 4px; border-radius: 4px; }
+  /* 2px, 5:1 against the background (WCAG 2.4.7 / 1.4.11). */
+  :focus-visible { outline: 2px solid var(--color-sub-text); outline-offset: 3px; border-radius: 4px; }
   a { @apply underline-offset-4; }
   h1, h2, h3 { font-weight: 500; letter-spacing: -0.01em; }
 }
@@ -52,7 +53,8 @@
 @layer components {
   /* Text-style control: plain word that changes colour. Used for durations, restart, nav. */
   .text-control {
-    @apply cursor-pointer rounded px-1.5 py-1 text-sub-text transition-colors duration-150 ease-quiet hover:text-text;
+    /* min 24×24 px: WCAG 2.2 target size (2.5.8). */
+    @apply inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center gap-1 rounded px-1.5 py-1 text-sub-text transition-colors duration-150 ease-quiet hover:text-text;
   }
 
   /* Small keyboard key hint, e.g. tab + enter. */

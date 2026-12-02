@@ -86,6 +86,7 @@ test('failing on speed alone says so', async ({ page }) => {
   await page.goto('/lessons/index-reach-g-and-h/'); // needs 8 wpm
   await page.clock.pauseAt(10_000);
   await page.getByRole('button', { name: 'assessment' }).click();
+  await page.clock.runFor(200); // let effects (focus) run while the clock is paused
   const text = await target(page);
   const half = Math.floor(text.length / 2);
   await expect(page.getByTestId('typing-input')).toBeFocused();

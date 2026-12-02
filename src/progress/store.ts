@@ -45,12 +45,13 @@ export class ProgressStore {
     return progress;
   }
 
-  /** Deletes all saved progress on this device. */
+  /** Deletes all saved progress on this device, including any backup copy. */
   reset(): void {
     let persistent = false;
     if (this.storage) {
       try {
         this.storage.removeItem(STORAGE_KEY);
+        this.storage.removeItem(BACKUP_KEY);
         persistent = true;
       } catch {
         persistent = false;

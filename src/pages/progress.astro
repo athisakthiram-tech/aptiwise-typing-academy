@@ -14,6 +14,9 @@ const items = lessons.map((l) => ({ id: l.id, slug: l.slug, title: l.title }));
 >
   <Container size="narrow" class="pt-10 sm:pt-16">
     <h1 class="text-xl text-text sm:text-2xl">Your progress</h1>
+    <noscript>
+      <p class="mt-6 text-[13px] text-sub-text">Your progress is stored in this browser and needs JavaScript to be shown.</p>
+    </noscript>
     <div class="mt-10">
       <Dashboard client:load lessons={items} />
     </div>

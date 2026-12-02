@@ -6,9 +6,12 @@ interface Props {
   description: string;
   /** Set for pages that should not appear in search results (e.g. 404). */
   noindex?: boolean;
+  /** Structured data for this page; only use types that match visible content. */
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, jsonLd } = Astro.props;
+const image = absoluteUrl('/og.png');
 const canonical = absoluteUrl(Astro.url.pathname);
 const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
 ---
@@ -23,6 +26,13 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:locale" content="en" />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="AptiWise Type: free typing test and 30 touch-typing lessons" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={image} />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

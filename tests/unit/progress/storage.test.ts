@@ -173,6 +173,14 @@ describe('versions and migration', () => {
 });
 
 describe('reset', () => {
+  it('also deletes the backup copy of unreadable data', () => {
+    const { storage, data } = memoryStorage({ [STORAGE_KEY]: '{broken' });
+    const store = new ProgressStore(storage);
+    expect(data.has(BACKUP_KEY)).toBe(true);
+    store.reset();
+    expect(data.has(BACKUP_KEY)).toBe(false);
+  });
+
   it('removes saved progress and empties the store', () => {
     const { storage, data } = memoryStorage();
     const store = new ProgressStore(storage);

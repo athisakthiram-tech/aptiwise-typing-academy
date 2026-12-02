@@ -1,0 +1,13 @@
+# Cloudflare Pages response headers (take effect when deployed in Phase 6).
+# The Content-Security-Policy itself is emitted by Astro as a <meta> tag on every page;
+# these cover what a meta tag cannot.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

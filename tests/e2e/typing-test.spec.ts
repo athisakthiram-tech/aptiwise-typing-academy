@@ -166,3 +166,15 @@ test('test pages start with their own duration', async ({ page }) => {
   await page.goto('/typing-test/30-seconds/');
   await expect(page.getByTestId('timer')).toHaveText(/^30/);
 });
+
+test('keys typed immediately after a restart are not lost', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard shortcut is a desktop feature');
+  await page.keyboard.type((await targetText(page)).slice(0, 3));
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  // No waiting at all: type the instant the new test exists.
+  const fresh = await targetText(page);
+  await page.keyboard.type(fresh.slice(0, 4));
+  await expect(page.getByTestId('words')).toHaveAttribute('data-state', 'running');
+  expect((await states(page)).slice(0, 4)).toBe('cccc');
+});

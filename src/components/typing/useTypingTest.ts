@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { generateWords, seededRandom, TypingSession, type InputAction } from '@/engine';
 import { englishWords } from '@/content/words/english';
 import type { LanguageId, TestDuration } from '@/config/site';
@@ -41,8 +41,16 @@ export function useTypingTest(initialDuration: TestDuration) {
     [duration, language],
   );
 
-  useEffect(() => {
-    setSession(createSession(initialDuration, 'english', randomSeed()));
+  // Swap the server-rendered words for random ones right after the first
+  // render, but only if the visitor hasn't already changed the test (e.g.
+  // clicked a duration), so this can never overwrite their choice.
+  const initialSession = useRef(session);
+  useLayoutEffect(() => {
+    setSession((current) =>
+      current === initialSession.current && current.getSnapshot().status === 'idle'
+        ? createSession(initialDuration, 'english', randomSeed())
+        : current,
+    );
   }, [initialDuration]);
 
   // Save each finished test exactly once.
