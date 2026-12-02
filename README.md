@@ -16,7 +16,7 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 | 3 | 30 lessons with exercises, assessments and finger guidance | Done |
 | 4 | Saved progress (localStorage) and learner dashboard | Done |
 | 5 | SEO, accessibility (WCAG 2.2 AA), performance and security hardening | **Done (this PR)** |
-| 6 | Cloudflare Pages deployment and domain | Planned (needs owner approval) |
+| 6 | Cloudflare Pages deployment and domain | In progress: build config and deployment guide (this PR); deploy after owner approval |
 
 ## Tech stack
 
@@ -28,7 +28,7 @@ own repository, no shared database, no shared login, no shared secrets, and its 
 
 ## Getting started
 
-Requires Node.js 20.3 or newer.
+Requires Node.js 22.23.4 or newer (the version used to build and test is pinned in `.node-version`: 22.23.5).
 
 ```bash
 npm install
@@ -164,9 +164,10 @@ confirmation. To change the stored shape, add a migration step in `migrate.ts` a
 `/about/`, `/contact/`, `/privacy/`, `/terms/`, `/lessons/`, 30 lesson pages at `/lessons/{slug}/`, `/progress/` (noindex, not in the sitemap), plus a `404` page.
 `sitemap-index.xml` is generated at build time; `robots.txt` lives in `public/`.
 
-## Deployment (Phase 6, not done yet)
+## Deployment
 
-Planned: a new, independent Cloudflare Pages project connected to this repository
-(build command `npm run build`, output directory `dist`), then a `CNAME` for `academy` on aptiwise.org
-pointing at the Pages project. **No DNS or production changes are made without the owner's explicit approval.**
-The root domain and the CRM deployment are never touched.
+Cloudflare Pages, as an independent project, at **academy.aptiwise.org**.
+Build command `npm run build`, output directory `dist`, Node from `.node-version`.
+
+Full step-by-step guide, verification checklist and **rollback** instructions: [`DEPLOYMENT.md`](DEPLOYMENT.md).
+The academy only adds one DNS record (`academy`); the root domain and the CRM Worker are never touched.
